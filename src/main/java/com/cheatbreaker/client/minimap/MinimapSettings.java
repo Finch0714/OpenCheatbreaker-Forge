@@ -7,6 +7,7 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.PrintWriter;
+import java.util.Arrays;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.client.settings.KeyBinding;
@@ -64,6 +65,25 @@ public class MinimapSettings {
    public int processorCount;
    public boolean multicore;
    public KeyBinding[] keyBindings;
+   private int[] savedKeyCodes;
+
+   private int[] getKeyCodes() {
+      return Arrays.stream(this.keyBindings).mapToInt(KeyBinding::getKeyCode).toArray();
+   }
+
+   public void saveChangedKeyBindings() {
+      if (!Arrays.equals(this.savedKeyCodes, this.getKeyCodes())) {
+         this.save();
+      }
+   }
+
+   private static int readKeyCode(String value) {
+      try {
+         return Integer.parseInt(value);
+      } catch (NumberFormatException ignored) {
+         return Keyboard.getKeyIndex(value);
+      }
+   }
 
    public boolean consumeChanged() {
       if (this.changed) {
@@ -324,7 +344,7 @@ public class MinimapSettings {
             for (bufferedReader = new BufferedReader(new FileReader(this.settingsFile)); (str = bufferedReader.readLine()) != null; KeyBinding.resetKeyBindingArrayAndHash()) {
                String[] split = str.split(":");
                if (split[0].equals("Zoom Level")) {
-                  this.zoom = Integer.parseInt(split[1]);
+                  this.zoom = Math.max(0, Math.min(3, Integer.parseInt(split[1])));
                } else if (split[0].equals("Hide Minimap")) {
                   this.hide = Boolean.parseBoolean(split[1]);
                } else if (split[0].equals("Show Coordinates")) {
@@ -376,19 +396,19 @@ public class MinimapSettings {
                } else if (split[0].equals("Real Time Torch Flicker")) {
                   this.realTimeTorchFlicker = Boolean.parseBoolean(split[1]);
                } else if (split[0].equals("Map Corner")) {
-                  this.mapCorner = Integer.parseInt(split[1]);
+                  this.mapCorner = Math.max(0, Math.min(3, Integer.parseInt(split[1])));
                } else if (split[0].equals("Map Size")) {
-                  this.mapSize = Integer.parseInt(split[1]);
+                  this.mapSize = Math.max(-1, Math.min(1, Integer.parseInt(split[1])));
                } else if (split[0].equals("Zoom Key")) {
-                  this.keyMinimapZoom.setKeyCode(Keyboard.getKeyIndex(split[1]));
+                  this.keyMinimapZoom.setKeyCode(readKeyCode(split[1]));
                } else if (split[0].equals("Fullscreen Key")) {
-                  this.keyMinimapTogglefullscreen.setKeyCode(Keyboard.getKeyIndex(split[1]));
+                  this.keyMinimapTogglefullscreen.setKeyCode(readKeyCode(split[1]));
                } else if (split[0].equals("Menu Key")) {
-                  this.keyMinimapVoxelmapmenu.setKeyCode(Keyboard.getKeyIndex(split[1]));
+                  this.keyMinimapVoxelmapmenu.setKeyCode(readKeyCode(split[1]));
                } else if (split[0].equals("Waypoint Key")) {
-                  this.keyMinimapWaypointhotkey.setKeyCode(Keyboard.getKeyIndex(split[1]));
+                  this.keyMinimapWaypointhotkey.setKeyCode(readKeyCode(split[1]));
                } else if (split[0].equals("Mob Key")) {
-                  this.keyMinimapTogglemobs.setKeyCode(Keyboard.getKeyIndex(split[1]));
+                  this.keyMinimapTogglemobs.setKeyCode(readKeyCode(split[1]));
                }
             }
 
@@ -500,7 +520,7 @@ public class MinimapSettings {
    }
 
    public void save() {
-      File file = new File(this.mc.mcDataDir, "/mods/VoxelMods/");
+      File file = new File(this.mc.mcDataDir, "mods/VoxelMods");
       if (!file.exists()) {
          file.mkdirs();
       }
@@ -535,18 +555,21 @@ public class MinimapSettings {
          printWriter.println("Welcome Message:" + this.welcomeMessage);
          printWriter.println("Map Corner:" + this.mapCorner);
          printWriter.println("Map Size:" + this.mapSize);
-         printWriter.println("Zoom Key:" + getKeyName(this.keyMinimapZoom.getKeyCode()));
-         printWriter.println("Fullscreen Key:" + getKeyName(this.keyMinimapTogglefullscreen.getKeyCode()));
-         printWriter.println("Menu Key:" + getKeyName(this.keyMinimapVoxelmapmenu.getKeyCode()));
-         printWriter.println("Waypoint Key:" + getKeyName(this.keyMinimapWaypointhotkey.getKeyCode()));
-         printWriter.println("Mob Key:" + getKeyName(this.keyMinimapTogglemobs.getKeyCode()));
+         printWriter.println("Zoom Key:" + this.keyMinimapZoom.getKeyCode());
+         printWriter.println("Fullscreen Key:" + this.keyMinimapTogglefullscreen.getKeyCode());
+         printWriter.println("Menu Key:" + this.keyMinimapVoxelmapmenu.getKeyCode());
+         printWriter.println("Waypoint Key:" + this.keyMinimapWaypointhotkey.getKeyCode());
+         printWriter.println("Mob Key:" + this.keyMinimapTogglemobs.getKeyCode());
          if (this.radarSettings != null) {
             this.radarSettings.save(printWriter);
          }
 
          printWriter.close();
+         this.savedKeyCodes = this.getKeyCodes();
       } catch (Exception e) {
-         ChatLogger.handleString(EnumChatFormatting.YELLOW + "Error Saving Settings " + e.getLocalizedMessage());
+         if (this.mc.thePlayer != null) {
+            ChatLogger.handleString(EnumChatFormatting.YELLOW + "Error Saving Settings " + e.getLocalizedMessage());
+         }
       }
    }
 }

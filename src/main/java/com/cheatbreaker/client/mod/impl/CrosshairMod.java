@@ -9,8 +9,6 @@ import com.cheatbreaker.client.mod.setting.Setting;
 import com.cheatbreaker.client.mod.setting.SettingGroup;
 import com.cheatbreaker.client.mod.setting.SettingsLevel;
 import com.cheatbreaker.client.render.RenderUtils;
-import java.util.UUID;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
@@ -53,10 +51,10 @@ public class CrosshairMod extends AbstractMod {
       float f3 = 2.0F;
       float f4 = (n + n3 / 2) / 2.0F;
       float f5 = (n2 + n4 / 2 - 27) / 2.0F;
-      Gui.drawRectWithOuterBorder(f4 - f2 - f, f5 - f3 / 2.0F, f4 - f2, f5 + f3 / 2.0F, 0.5F, -1358954496, -1);
-      Gui.drawRectWithOuterBorder(f4 + f2, f5 - f3 / 2.0F, f4 + f2 + f, f5 + f3 / 2.0F, 0.5F, -1358954496, -1);
-      Gui.drawRectWithOuterBorder(f4 - f3 / 2.0F, f5 - f2 - f, f4 + f3 / 2.0F, f5 - f2, 0.5F, -1358954496, -1);
-      Gui.drawRectWithOuterBorder(f4 - f3 / 2.0F, f5 + f2, f4 + f3 / 2.0F, f5 + f2 + f, 0.5F, -1358954496, -1);
+      RenderUtils.drawRectWithOuterBorder(f4 - f2 - f, f5 - f3 / 2.0F, f4 - f2, f5 + f3 / 2.0F, 0.5F, -1358954496, -1);
+      RenderUtils.drawRectWithOuterBorder(f4 + f2, f5 - f3 / 2.0F, f4 + f2 + f, f5 + f3 / 2.0F, 0.5F, -1358954496, -1);
+      RenderUtils.drawRectWithOuterBorder(f4 - f3 / 2.0F, f5 - f2 - f, f4 + f3 / 2.0F, f5 - f2, 0.5F, -1358954496, -1);
+      RenderUtils.drawRectWithOuterBorder(f4 - f3 / 2.0F, f5 + f2, f4 + f3 / 2.0F, f5 + f2 + f, 0.5F, -1358954496, -1);
       GlStateManager.popMatrix();
    }
 
@@ -108,7 +106,7 @@ public class CrosshairMod extends AbstractMod {
             OpenGlHelper.glBlendFunc(768, 769, 1, 0);
          }
 
-         this.mc.ingameGUI.drawTexturedModalRect((float)(f3 - 7.0F), (float)(f4 - 7.0F), 0, 0, 16, 16);
+         Gui.drawModalRectWithCustomSizedTexture(Math.round(f3 - 7.0F), Math.round(f4 - 7.0F), 0, 0, 16, 16, 256, 256);
       } else {
          if (this.vanillaBlending.getBooleanValue()) {
             OpenGlHelper.glBlendFunc(775, 769, 1, 0);
@@ -127,22 +125,22 @@ public class CrosshairMod extends AbstractMod {
 
          if (booleanValue) {
             if (this.cross.getBooleanValue()) {
-               Gui.drawRectWithOuterBorder(
+               RenderUtils.drawRectWithOuterBorder(
                   f3 - floatValue3 - floatValue2, f4 - floatValue4 / 2.0F, f3 - floatValue3, f4 + floatValue4 / 2.0F, floatValue5, this.outlineColor.getColorValue(), 0
                );
-               Gui.drawRectWithOuterBorder(
+               RenderUtils.drawRectWithOuterBorder(
                   f3 + floatValue3, f4 - floatValue4 / 2.0F, f3 + floatValue3 + floatValue2, f4 + floatValue4 / 2.0F, floatValue5, this.outlineColor.getColorValue(), 0
                );
-               Gui.drawRectWithOuterBorder(
+               RenderUtils.drawRectWithOuterBorder(
                   f3 - floatValue4 / 2.0F, f4 - floatValue3 - floatValue2, f3 + floatValue4 / 2.0F, f4 - floatValue3, floatValue5, this.outlineColor.getColorValue(), 0
                );
-               Gui.drawRectWithOuterBorder(
+               RenderUtils.drawRectWithOuterBorder(
                   f3 - floatValue4 / 2.0F, f4 + floatValue3, f3 + floatValue4 / 2.0F, f4 + floatValue3 + floatValue2, floatValue5, this.outlineColor.getColorValue(), 0
                );
             }
 
             if (this.dot.getBooleanValue()) {
-               Gui.drawRectWithOuterBorder(f3 - floatValue6, f4 - floatValue6, f3 + floatValue6, f4 + floatValue6, floatValue5, this.outlineColor.getColorValue(), 0);
+               RenderUtils.drawRectWithOuterBorder(f3 - floatValue6, f4 - floatValue6, f3 + floatValue6, f4 + floatValue6, floatValue5, this.outlineColor.getColorValue(), 0);
             }
          }
       }
@@ -153,29 +151,19 @@ public class CrosshairMod extends AbstractMod {
    }
 
    public int getIntValue() {
-      if (this.dynamicColors.getBooleanValue()) {
-         Entity pointedEntity = Minecraft.getMinecraft().pointedEntity;
-         if (pointedEntity instanceof EntityMob) {
-            return this.enemyColor.getColorValue();
-         }
-
-         if (pointedEntity instanceof EntityAnimal) {
-            return this.friendlyColor.getColorValue();
-         }
-
-         if (pointedEntity instanceof EntityPlayer) {
-            UUID uniqueID = pointedEntity.getUniqueID();
-            if (CheatBreaker.getInstance().getModManager().teamManager.getTeamMemberList().toString().contains(uniqueID.toString())) {
-               return this.friendlyColor.getColorValue();
-            }
-
-            if (!pointedEntity.isInvisibleToPlayer(Minecraft.getMinecraft().thePlayer)) {
-               return this.enemyColor.getColorValue();
-            }
-         }
+      Entity target = this.mc.pointedEntity;
+      if (!this.dynamicColors.getBooleanValue() || target == null || this.mc.thePlayer == null
+         || target.isInvisibleToPlayer(this.mc.thePlayer)) {
+         return this.crosshairColor.getColorValue();
       }
-
-      return this.crosshairColor.getColorValue();
+      if (target instanceof EntityAnimal) {
+         return this.friendlyColor.getColorValue();
+      }
+      if (target instanceof EntityPlayer) {
+         return CheatBreaker.getInstance().getModManager().isCrosshairTeammate((EntityPlayer)target)
+            ? this.friendlyColor.getColorValue() : this.enemyColor.getColorValue();
+      }
+      return target instanceof EntityMob ? this.enemyColor.getColorValue() : this.crosshairColor.getColorValue();
    }
 
    public CrosshairMod() {

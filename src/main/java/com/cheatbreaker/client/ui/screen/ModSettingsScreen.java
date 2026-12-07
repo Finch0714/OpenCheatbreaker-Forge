@@ -7,7 +7,6 @@ import com.cheatbreaker.client.ui.AnchorPoint;
 import com.cheatbreaker.client.ui.AnchorPointUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.GlStateManager;
@@ -49,7 +48,7 @@ public class ModSettingsScreen extends GuiScreen {
 
    @Override
    public void drawScreen(int n, int n2, float f) {
-      this.run();
+      CheatBreaker.getInstance().drawModsScreen(this);
       RenderUtils.drawRoundedRectFilledPrecise(0.0, this.height / 3, this.width, this.height / 3 + 0.5F, 0.0, 1862270976);
       RenderUtils.drawRoundedRectFilledPrecise(0.0, this.height / 3 * 2, this.width, this.height / 3 * 2 + 0.5F, 0.0, 1862270976);
       RenderUtils.drawRoundedRectFilledPrecise(this.width / 3, 0.0, this.width / 3 + 0.5F, this.height, 0.0, 1862270976);
@@ -63,9 +62,9 @@ public class ModSettingsScreen extends GuiScreen {
       AnchorPoint anchorPointAt = AnchorPointUtils.getAnchorPointAt(n, n2, scaledResolution);
       if (anchorPointAt != AnchorPoint.MIDDLE_MIDDLE) {
          if (anchorPointAt != AnchorPoint.MIDDLE_BOTTOM_LEFT && anchorPointAt != AnchorPoint.MIDDLE_BOTTOM_RIGHT) {
-            Gui.drawRect(cellOrigin[0], cellOrigin[1], cellOrigin[0] + scaledResolution.getScaledWidth() / 3, cellOrigin[1] + scaledResolution.getScaledHeight() / 3, 788529152);
+            RenderUtils.drawRect(cellOrigin[0], cellOrigin[1], cellOrigin[0] + scaledResolution.getScaledWidth() / 3, cellOrigin[1] + scaledResolution.getScaledHeight() / 3, 788529152);
          } else {
-            Gui.drawRect(cellOrigin[0], cellOrigin[1], cellOrigin[0] + scaledResolution.getScaledWidth() / 6, cellOrigin[1] + scaledResolution.getScaledHeight() / 3, 788529152);
+            RenderUtils.drawRect(cellOrigin[0], cellOrigin[1], cellOrigin[0] + scaledResolution.getScaledWidth() / 6, cellOrigin[1] + scaledResolution.getScaledHeight() / 3, 788529152);
          }
       }
 

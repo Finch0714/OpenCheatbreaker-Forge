@@ -4,6 +4,7 @@ import com.cheatbreaker.client.util.Translations;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.settings.KeyBinding;
+import net.minecraft.util.EnumChatFormatting;
 
 public class MinimapControlsScreen extends AbstractMinimapScreen {
    public String text = "Controls";
@@ -67,50 +68,19 @@ public class MinimapControlsScreen extends AbstractMinimapScreen {
       this.drawCenteredString(this.getFontRendererObj(), this.text, this.getWidth() / 2, 20, 16777215);
       int intValue = this.getIntValue();
 
-      label62:
       for (int i = 0; i < this.minimapSettings.keyBindings.length; i++) {
-         boolean flag = false;
-         int n3 = 0;
-
-         while (true) {
-            while (n3 >= this.minimapSettings.keyBindings.length) {
-               if (n3 >= this.minimapSettings.mc.gameSettings.keyBindings.length
-                  || this.minimapSettings.keyBindings[i].getKeyCode() != 0
-                     && this.minimapSettings.keyBindings[i].getKeyCode() == this.minimapSettings.mc.gameSettings.keyBindings[n3].getKeyCode()
-                     && !this.minimapSettings.keyBindings[i].equals(this.minimapSettings.mc.gameSettings.keyBindings[n3])) {
-                  flag = true;
-                  if (this.intValue == i) {
-                     ((GuiButton)this.getButtonList().get(i)).displayString = "§f> §e??? §f<";
-                  } else if (flag) {
-                     ((GuiButton)this.getButtonList().get(i)).displayString = "§c" + this.minimapSettings.getBoundKeyName(i);
-                  } else {
-                     ((GuiButton)this.getButtonList().get(i)).displayString = this.minimapSettings.getBoundKeyName(i);
-                  }
-
-                  this.drawString(
-                     this.getFontRendererObj(),
-                     this.minimapSettings.getKeyBindingLabel(i),
-                     intValue + i % 2 * 160 + 70 + 6,
-                     this.getHeight() / 6 + 24 * (i >> 1) + 7,
-                     -1
-                  );
-                  continue label62;
-               }
-
-               n3++;
-            }
-
-            if (this.minimapSettings.keyBindings[i].getKeyCode() != 0
-               && (
-                  n3 != i && this.minimapSettings.keyBindings[i].getKeyCode() == this.minimapSettings.keyBindings[n3].getKeyCode()
-                     || this.minimapSettings.keyBindings[i].getKeyCode() == this.minimapSettings.mc.gameSettings.keyBindings[n3].getKeyCode()
-                        && !this.minimapSettings.keyBindings[i].equals(this.minimapSettings.mc.gameSettings.keyBindings[n3])
-               )) {
-               flag = true;
-            } else {
-               n3++;
-            }
+         KeyBinding binding = this.minimapSettings.keyBindings[i];
+         int keyCode = binding.getKeyCode();
+         String keyName = this.minimapSettings.getBoundKeyName(i);
+         if (this.intValue == i) {
+            keyName = EnumChatFormatting.WHITE + "> " + EnumChatFormatting.YELLOW + "???" + EnumChatFormatting.WHITE + " <";
+         } else if (keyCode != 0 && (hasKeyConflict(binding, this.minimapSettings.keyBindings)
+            || hasKeyConflict(binding, this.getMc().gameSettings.keyBindings))) {
+            keyName = EnumChatFormatting.RED + keyName;
          }
+         ((GuiButton)this.getButtonList().get(i)).displayString = keyName;
+         this.drawString(this.getFontRendererObj(), this.minimapSettings.getKeyBindingLabel(i),
+            intValue + i % 2 * 160 + 76, this.getHeight() / 6 + 24 * (i >> 1) + 7, -1);
       }
 
       this.drawCenteredString(
@@ -120,6 +90,15 @@ public class MinimapControlsScreen extends AbstractMinimapScreen {
          this.getFontRendererObj(), Translations.translate("controls.minimap.unbind2"), this.getWidth() / 2, this.getHeight() / 6 + 129, 16777215
       );
       super.drawScreen(n, n2, f);
+   }
+
+   private static boolean hasKeyConflict(KeyBinding binding, KeyBinding[] bindings) {
+      for (KeyBinding other : bindings) {
+         if (other != binding && other.getKeyCode() == binding.getKeyCode()) {
+            return true;
+         }
+      }
+      return false;
    }
 
    @Override

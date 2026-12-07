@@ -1,6 +1,6 @@
 package com.cheatbreaker.client.ui.component;
 
-import net.minecraft.client.gui.Gui;
+import com.cheatbreaker.client.render.RenderUtils;
 
 public class ColorSwatch extends SettingComponent {
    public int color;
@@ -12,8 +12,8 @@ public class ColorSwatch extends SettingComponent {
 
    @Override
    public void render(int n, int n2, float f) {
-      Gui.drawRectWithInnerBorder(this.x, this.y, this.x + this.width, this.y + this.height, 1.0F, this.theme.getTextColor4Value(), 0);
-      Gui.drawRect(this.x + 1, this.y + 1, this.x + this.width - 1, this.y + this.height - 1, this.color | 0xFF000000);
+      RenderUtils.drawRectWithInnerBorder(this.x, this.y, this.x + this.width, this.y + this.height, 1.0F, this.theme.getTextColor4Value(), 0);
+      RenderUtils.drawRect(this.x + 1, this.y + 1, this.x + this.width - 1, this.y + this.height - 1, this.color | 0xFF000000);
    }
 
    public ColorSwatch(float f, int n, float f2) {

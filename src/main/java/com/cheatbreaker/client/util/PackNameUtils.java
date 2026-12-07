@@ -42,7 +42,8 @@ public class PackNameUtils {
 
       IResourcePack[] activeResourcePacks = getActiveResourcePacks();
       if (activeResourcePacks.length <= 0) {
-         return getDefaultResourcePack().getPackName();
+         DefaultResourcePack fallback = getDefaultResourcePack();
+         return fallback == null ? "" : fallback.getPackName();
       }
 
       String[] strs = new String[activeResourcePacks.length];
@@ -71,10 +72,13 @@ public class PackNameUtils {
 
    public static IResourcePack[] getActiveResourcePacks() {
       ResourcePackRepository resourcePackRepository = mc.getResourcePackRepository();
-      List repositoryEntries = resourcePackRepository.getRepositoryEntries();
-      ArrayList list = new ArrayList();
+      if (resourcePackRepository == null) {
+         return new IResourcePack[0];
+      }
+      List<Entry> repositoryEntries = resourcePackRepository.getRepositoryEntries();
+      List<IResourcePack> list = new ArrayList<>();
 
-      for (Entry entry : (Iterable<Entry>)repositoryEntries) {
+      for (Entry entry : repositoryEntries) {
          list.add(entry.getResourcePack());
       }
 
@@ -82,17 +86,16 @@ public class PackNameUtils {
          list.add(resourcePackRepository.getResourcePackInstance());
       }
 
-      return (IResourcePack[])list.toArray(new IResourcePack[list.size()]);
+      return list.toArray(new IResourcePack[list.size()]);
    }
 
    public static DefaultResourcePack getDefaultResourcePack() {
       if (defaultResourcePack == null) {
-         defaultResourcePack = mc.getMcDefaultResourcePack();
-         if (defaultResourcePack == null) {
-            ResourcePackRepository resourcePackRepository = mc.getResourcePackRepository();
-            if (resourcePackRepository != null) {
-               defaultResourcePack = (DefaultResourcePack)resourcePackRepository.rprDefaultResourcePack;
-            }
+         defaultResourcePack = mc.mcDefaultResourcePack;
+         ResourcePackRepository resourcePackRepository = mc.getResourcePackRepository();
+         if (defaultResourcePack == null && resourcePackRepository != null
+            && resourcePackRepository.rprDefaultResourcePack instanceof DefaultResourcePack) {
+            defaultResourcePack = (DefaultResourcePack)resourcePackRepository.rprDefaultResourcePack;
          }
       }
 
@@ -105,9 +108,7 @@ public class PackNameUtils {
          return getDefaultResourcePack();
       }
 
-      IResourcePack[] resourcePacks = new IResourcePack[n + 1];
-      System.arraycopy(activeResourcePacks, 0, resourcePacks, 0, n + 1);
-      return resourcePacks[n];
+      return activeResourcePacks[Math.max(0, Math.min(n, activeResourcePacks.length - 1))];
    }
 
    public static String joinStrings(String[] strs, String str) {

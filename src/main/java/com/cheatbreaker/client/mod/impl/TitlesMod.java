@@ -6,7 +6,7 @@ import com.cheatbreaker.client.mod.AbstractHudMod;
 import com.cheatbreaker.client.mod.ModCategory;
 import com.cheatbreaker.client.mod.setting.Setting;
 import com.cheatbreaker.client.ui.AnchorPoint;
-import com.mojang.realmsclient.gui.ChatFormatting;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.GlStateManager;
@@ -45,12 +45,12 @@ public class TitlesMod extends AbstractHudMod {
 
    public void handleScaledResolution(ScaledResolution scaledResolution, String str, String str2, int n) {
       GlStateManager.pushMatrix();
-      this.applyHudTransformForSize(scaledResolution);
       this.setHudWidth(Math.max(this.mc.fontRendererObj.getStringWidth(str) * 4, this.mc.fontRendererObj.getStringWidth(str2) * 2));
       this.setHudHeight(
          this.mc.fontRendererObj.FONT_HEIGHT * 4
             + ((this.mc.fontRendererObj.FONT_HEIGHT + 1) * ((Float)this.subtitleDistance.getValue() / 100.0F * 2.0F) + 10.0F)
       );
+      this.applyHudTransformForSize(scaledResolution);
       GlStateManager.enableBlend();
       GlStateManager.pushMatrix();
       GlStateManager.scale(4.0F, 4.0F, 4.0F);
@@ -100,7 +100,7 @@ public class TitlesMod extends AbstractHudMod {
    public void onScaledResolutionEvent7(ScaledResolutionEvent7 scaledResolutionEvent7) {
       if (this.isRenderHud()) {
          if (this.intValue <= 0) {
-            this.handleScaledResolution(scaledResolutionEvent7.getScaledResolution(), ChatFormatting.GOLD + "VICTORY!", ChatFormatting.GRAY + "You won the match!", 255);
+            this.handleScaledResolution(scaledResolutionEvent7.getScaledResolution(), EnumChatFormatting.GOLD + "VICTORY!", EnumChatFormatting.GRAY + "You won the match!", 255);
          }
       }
    }

@@ -14,7 +14,9 @@ import java.io.BufferedWriter;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.renderer.ViewFrustum;
 import net.minecraft.client.renderer.chunk.CompiledChunk;
 import net.minecraft.client.renderer.chunk.RenderChunk;
 import net.minecraft.util.BlockPos;
@@ -91,9 +93,8 @@ public class CoordinatesMod extends AbstractHudMod {
       int n = MathHelper.floor_double(this.mc.thePlayer.posX);
       int minY = (int)this.mc.thePlayer.getEntityBoundingBox().minY;
       int n2 = MathHelper.floor_double(this.mc.thePlayer.posZ);
-      str = !this.mc.isIntegratedServerRunning() && this.mc.theWorld != null
-         ? str.replaceAll("%IP%", this.mc.getCurrentServerData().serverIP)
-         : str.replaceAll("%IP%", "?");
+      ServerData server = this.mc.getCurrentServerData();
+      str = str.replace("%IP%", server == null || this.mc.isIntegratedServerRunning() ? "?" : server.serverIP);
       return str.replaceAll("%FPS%", Minecraft.getDebugFPS() + "")
          .replaceAll("%DIR%", str2)
          .replaceAll("%CPS%", this.longValueList.size() + "")
@@ -260,13 +261,15 @@ public class CoordinatesMod extends AbstractHudMod {
    }
 
    public String createStringBuilder() {
-      if (this.mc.renderGlobal != null && this.mc.renderGlobal.viewFrustum != null) {
-         RenderChunk[] renderChunks = this.mc.renderGlobal.viewFrustum.renderChunks;
+      ViewFrustum frustum = this.cheatBreaker.getViewFrustum();
+      if (frustum != null) {
+         RenderChunk[] renderChunks = frustum.renderChunks;
          int length = renderChunks.length;
          int n = 0;
 
          for (RenderChunk renderChunk : renderChunks) {
-            if (renderChunk.compiledChunk != CompiledChunk.DUMMY && !renderChunk.compiledChunk.isEmpty()) {
+            CompiledChunk chunk = renderChunk.getCompiledChunk();
+            if (chunk != CompiledChunk.DUMMY && !chunk.isEmpty()) {
                n++;
             }
          }

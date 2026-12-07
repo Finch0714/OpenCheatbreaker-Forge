@@ -11,7 +11,9 @@ import com.cheatbreaker.client.mod.setting.SettingGroup;
 import com.cheatbreaker.client.mod.setting.SettingsLevel;
 import com.cheatbreaker.client.ui.AnchorPoint;
 import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.util.Collections;
+import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.client.gui.Gui;
@@ -23,7 +25,7 @@ import net.minecraft.util.FoodStats;
 import net.minecraft.util.ResourceLocation;
 
 public class SaturationMod extends AbstractValueHudMod {
-   public DecimalFormat decimalsValue = new DecimalFormat("#");
+   public DecimalFormat decimalsValue = new DecimalFormat("#", DecimalFormatSymbols.getInstance(Locale.ROOT));
    public SaturationMod.AmountColorSetting medium;
    public SaturationMod.AmountColorSetting highest;
    public Setting decimals;
@@ -43,7 +45,7 @@ public class SaturationMod extends AbstractValueHudMod {
    public byte flashDirection = 1;
 
    public String formatValue(double d) {
-      return this.showTrailingZeros.getBooleanValue() ? String.format("%." + this.decimals.getValue() + "f", d) : this.decimalsValue.format(d);
+      return this.showTrailingZeros.getBooleanValue() ? String.format(Locale.ROOT, "%." + this.decimals.getValue() + "f", d) : this.decimalsValue.format(d);
    }
 
    @Override
@@ -67,8 +69,7 @@ public class SaturationMod extends AbstractValueHudMod {
    }
 
    public void onS06PacketUpdateHealthEvent(S06PacketUpdateHealthEvent s06PacketUpdateHealthEvent) {
-      this.saturationText = this.formatValue(this.mc.thePlayer.getFoodStats().getSaturationLevel());
-      this.updateTextColor();
+      this.updateSaturation(this.mc.thePlayer.getFoodStats());
    }
 
    public void updateTextColor() {
@@ -198,7 +199,11 @@ public class SaturationMod extends AbstractValueHudMod {
    }
 
    public void onEntityPlayerEvent(EntityPlayerEvent entityPlayerEvent) {
-      this.saturationText = this.formatValue(entityPlayerEvent.getEntityPlayer().getFoodStats().getSaturationLevel());
+      this.updateSaturation(entityPlayerEvent.getEntityPlayer().getFoodStats());
+   }
+
+   protected void updateSaturation(FoodStats foodStats) {
+      this.saturationText = this.formatValue(foodStats.getSaturationLevel());
       this.updateTextColor();
    }
 
@@ -221,15 +226,22 @@ public class SaturationMod extends AbstractValueHudMod {
    @Override
    public void onScaledResolutionEvent3(ScaledResolutionEvent3 scaledResolutionEvent3) {
       super.onScaledResolutionEvent3(scaledResolutionEvent3);
+      this.renderFoodOverlay(scaledResolutionEvent3.getScaledResolution());
+   }
+
+   protected void renderFoodOverlay(ScaledResolution resolution) {
+      this.renderFoodOverlay(resolution, this.bottomOffset);
+   }
+
+   public void renderFoodOverlay(ScaledResolution resolution, int bottomOffset) {
       if (this.showFoodValuesOverlay.getBooleanValue() || this.showSaturationOverlay.getBooleanValue()) {
          if (this.mc.thePlayer.ridingEntity == null && this.mc.playerController.shouldDrawHUD()) {
             Minecraft minecraft = Minecraft.getMinecraft();
             EntityPlayerSP thePlayer = minecraft.thePlayer;
             ItemStack heldItem = thePlayer.getHeldItem();
             FoodStats foodStats = thePlayer.getFoodStats();
-            ScaledResolution scaledResolution = scaledResolutionEvent3.getScaledResolution();
-            int n = scaledResolution.getScaledWidth() / 2 + 91;
-            int n2 = scaledResolution.getScaledHeight() - this.bottomOffset;
+            int n = resolution.getScaledWidth() / 2 + 91;
+            int n2 = resolution.getScaledHeight() - bottomOffset;
             if (this.showSaturationOverlay.getBooleanValue()) {
                drawSaturationBar(0.0F, foodStats.getSaturationLevel(), minecraft, n, n2, 1.0F);
             }
@@ -279,7 +291,8 @@ public class SaturationMod extends AbstractValueHudMod {
          .setCustomizationLevel(SettingsLevel.MEDIUM)
          .setOnUpdate(
             obj -> this.decimalsValue = new DecimalFormat(
-               (Integer)obj == 0 ? "#" : "#." + String.join("", Collections.nCopies(Integer.parseInt(obj.toString()), "#"))
+               (Integer)obj == 0 ? "#" : "#." + String.join("", Collections.nCopies(Integer.parseInt(obj.toString()), "#")),
+               DecimalFormatSymbols.getInstance(Locale.ROOT)
             )
          );
    }

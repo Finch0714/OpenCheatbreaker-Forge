@@ -8,7 +8,6 @@ import com.cheatbreaker.client.mod.AbstractMod;
 import com.cheatbreaker.client.mod.ModCategory;
 import com.cheatbreaker.client.mod.setting.Setting;
 import com.cheatbreaker.client.mod.setting.SettingType;
-import com.cheatbreaker.client.radio.Station;
 import com.cheatbreaker.client.theme.Theme;
 import com.cheatbreaker.client.ui.AnchorPoint;
 import com.cheatbreaker.client.ui.component.ColorSwatch;
@@ -534,7 +533,7 @@ public class ConfigFileManager {
                                           }
                                           break;
                                        case FLOAT:
-                                          if (abstractMod != this.cheatBreaker.getModManager().autoTextMod) {
+                                          if (!this.cheatBreaker.isAutoTextMod(abstractMod)) {
                                              float asFloat3 = jsonElement.getAsFloat();
                                              Number minimumValue = (Number)setting.getMinimumValue();
                                              Number maximumValue = (Number)setting.getMaximumValue();
@@ -555,7 +554,7 @@ public class ConfigFileManager {
                                              jsonArray = jsonElement.getAsJsonArray();
                                           } else if (jsonElement.isJsonPrimitive() && jsonElement.getAsJsonPrimitive().isString()) {
                                              try {
-                                                jsonArray = JsonParser.parseString(jsonElement.getAsString()).getAsJsonArray();
+                                                jsonArray = new JsonParser().parse(jsonElement.getAsString()).getAsJsonArray();
                                              } catch (Exception e) {
                                                 e.printStackTrace();
                                                 jsonArray = new JsonArray();
@@ -587,7 +586,7 @@ public class ConfigFileManager {
                                           break;
                                        case STRING:
                                           String asString = jsonElement.getAsString();
-                                          if (setting == this.cheatBreaker.getModManager().toggleSprintMod.flyBoostString) {
+                                          if (this.cheatBreaker.isFlyBoostSetting(setting)) {
                                              asString = asString.replaceAll("%FPS%", "%BOOST%");
                                           }
 
@@ -622,7 +621,7 @@ public class ConfigFileManager {
       if (file.exists() && file.length() != 0L) {
          JsonObject jsonObject;
          try (FileReader fileReader = new FileReader(file)) {
-            jsonObject = JsonParser.parseReader(fileReader).getAsJsonObject();
+            jsonObject = new JsonParser().parse(fileReader).getAsJsonObject();
          } catch (Exception e) {
             this.globalConfigLoadFailed = true;
             Logging.errorTagged("ConfigManager", "Could not read global config '%s': %s", file, e);
@@ -721,30 +720,17 @@ public class ConfigFileManager {
             }
 
             if (jsonObject.get("favoriteStations") != null) {
-               String asString = jsonObject.get("favoriteStations").getAsString();
-               String[] split = asString.split(",");
-
-               for (String str : split) {
-                  try {
-                     for (Station station : this.cheatBreaker.getRadioManager().getStationList()) {
-                        if (station.getName().equalsIgnoreCase(str)) {
-                           station.setFavorite(true);
-                        }
-                     }
-                  } catch (NumberFormatException e) {
-                     e.printStackTrace();
-                  }
-               }
+               this.cheatBreaker.loadFavoriteStations(jsonObject.get("favoriteStations").getAsString());
             }
 
-            if (jsonObject.get("xrayBlocks") != null) {
+            if (this.cheatBreaker.getBlockListMod() != null && jsonObject.get("xrayBlocks") != null) {
                String asString = jsonObject.get("xrayBlocks").getAsString();
-               this.cheatBreaker.getModManager().xray.getIntegerList().clear();
+               this.cheatBreaker.getConfigurableBlocks().clear();
                String[] split = asString.split(",");
 
                for (String str : split) {
                   try {
-                     this.cheatBreaker.getModManager().xray.getIntegerList().add(Integer.parseInt(str));
+                     this.cheatBreaker.getConfigurableBlocks().add(Integer.parseInt(str));
                   } catch (NumberFormatException e) {
                      e.printStackTrace();
                   }
@@ -756,7 +742,7 @@ public class ConfigFileManager {
 
                for (Entry entry : asJsonObject.entrySet()) {
                   for (KeyBinding keyBinding : Minecraft.getMinecraft().gameSettings.keyBindings) {
-                     if (keyBinding.flag3 && ((String)entry.getKey()).equalsIgnoreCase(keyBinding.getKeyDescription())) {
+                     if (this.cheatBreaker.isProfileKeyBinding(keyBinding) && ((String)entry.getKey()).equalsIgnoreCase(keyBinding.getKeyDescription())) {
                         try {
                            keyBinding.setKeyCode(((JsonElement)entry.getValue()).getAsInt());
                         } catch (Exception e) {
@@ -842,7 +828,7 @@ public class ConfigFileManager {
                                        throw new IllegalStateException("Expected an integer array or a serialized integer array");
                                     }
 
-                                    jsonArray = JsonParser.parseString(jsonElement2.getAsString()).getAsJsonArray();
+                                    jsonArray = new JsonParser().parse(jsonElement2.getAsString()).getAsJsonArray();
                                  }
 
                                  ArrayList list = new ArrayList();
@@ -911,7 +897,7 @@ public class ConfigFileManager {
 
          BufferedWriter bufferedWriter = new BufferedWriter(new FileWriter(file));
 
-         for (UUID uuid : this.cheatBreaker.getNetHandler().getAutoMutedPlayers()) {
+         for (UUID uuid : this.cheatBreaker.getAutoMutedPlayers()) {
             bufferedWriter.write(uuid.toString());
             bufferedWriter.newLine();
          }
@@ -1031,7 +1017,7 @@ public class ConfigFileManager {
          while ((str = bufferedReader.readLine()) != null) {
             try {
                UUID fromString = UUID.fromString(str);
-               this.cheatBreaker.getNetHandler().getAutoMutedPlayers().add(fromString);
+               this.cheatBreaker.getAutoMutedPlayers().add(fromString);
             } catch (Exception e) {
                e.printStackTrace();
             }
@@ -1169,7 +1155,7 @@ public class ConfigFileManager {
                newJsonObject3.addProperty("renderHUD", abstractMod.isRenderHud());
 
                for (Setting setting : abstractMod.getSettings()) {
-                  if (abstractMod == this.cheatBreaker.getModManager().autoTextMod) {
+                  if (this.cheatBreaker.isAutoTextMod(abstractMod)) {
                      abstractMod.saveCustomSetting(setting);
                   } else if (setting.getType() == SettingType.INTEGER && setting.getName().endsWith("Keybind")) {
                      JsonObject newJsonObject5 = this.newJsonObject();
@@ -1260,7 +1246,7 @@ public class ConfigFileManager {
             }
 
             for (KeyBinding keyBinding : Minecraft.getMinecraft().gameSettings.keyBindings) {
-               if (keyBinding.flag3) {
+               if (this.cheatBreaker.isProfileKeyBinding(keyBinding)) {
                   newJsonObject2.addProperty(keyBinding.getKeyDescription(), keyBinding.getKeyCode());
                }
             }
@@ -1282,25 +1268,14 @@ public class ConfigFileManager {
                newJsonObject.addProperty("favoriteColors", str);
             }
 
-            StringBuilder sb = new StringBuilder();
-
-            for (Station station : this.cheatBreaker.getRadioManager().getStationList()) {
-               if (station.isFavorite()) {
-                  if (sb.length() != 0) {
-                     sb.append(",");
-                  }
-
-                  sb.append(station.getName());
-               }
-            }
-
-            if (!sb.toString().equals("")) {
-               newJsonObject.addProperty("favoriteStations", sb.toString());
+            String favoriteStations = this.cheatBreaker.saveFavoriteStations();
+            if (!favoriteStations.isEmpty()) {
+               newJsonObject.addProperty("favoriteStations", favoriteStations);
             }
 
             StringBuilder sb2 = new StringBuilder();
 
-            for (int n : this.cheatBreaker.getModManager().xray.getIntegerList()) {
+            for (int n : this.cheatBreaker.getConfigurableBlocks()) {
                if (sb2.length() != 0) {
                   sb2.append(",");
                }
@@ -1308,7 +1283,9 @@ public class ConfigFileManager {
                sb2.append(n);
             }
 
-            newJsonObject.addProperty("xrayBlocks", sb2.toString());
+            if (this.cheatBreaker.getBlockListMod() != null) {
+               newJsonObject.addProperty("xrayBlocks", sb2.toString());
+            }
             StringBuilder sb3 = new StringBuilder();
 
             for (Profile profile : this.cheatBreaker.profiles) {

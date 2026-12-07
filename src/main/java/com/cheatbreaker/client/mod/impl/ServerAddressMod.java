@@ -4,24 +4,27 @@ import com.cheatbreaker.client.event.SimpleEvent26;
 import com.cheatbreaker.client.event.WorldClientEvent;
 import com.cheatbreaker.client.mod.AbstractIconHudMod;
 import com.cheatbreaker.client.mod.ModCategory;
+import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.util.ResourceLocation;
 
 public class ServerAddressMod extends AbstractIconHudMod {
    public String text = "";
 
    public void run() {
-      if (this.mc.isSingleplayer()) {
-         this.setResourceLocation2(new ResourceLocation("textures/misc/unknown_server.png"));
-      } else {
-         this.setResourceLocation2(new ResourceLocation("servers/" + this.text + "/icon"));
+      ResourceLocation icon = this.mc.getCurrentServerData() == null || this.mc.isSingleplayer()
+         ? null : new ResourceLocation("servers/" + this.text + "/icon");
+      if (icon == null || this.mc.getTextureManager().getTexture(icon) == null) {
+         icon = new ResourceLocation("textures/misc/unknown_server.png");
       }
+      this.setResourceLocation2(icon);
    }
 
    public void run2() {
       if (this.mc.isSingleplayer()) {
          this.text = "Singleplayer";
       } else {
-         this.text = this.mc.getCurrentServerData().serverIP;
+         ServerData server = this.mc.getCurrentServerData();
+         this.text = server == null ? "Unknown server" : server.serverIP;
       }
    }
 
@@ -43,9 +46,7 @@ public class ServerAddressMod extends AbstractIconHudMod {
    @Override
    public void onEnable() {
       super.onEnable();
-      if (this.mc.theWorld != null) {
-         this.run3();
-      }
+      this.run3();
    }
 
    public void run3() {

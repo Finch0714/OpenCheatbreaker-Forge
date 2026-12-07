@@ -763,9 +763,7 @@ public class Setting {
       if (this.linkedKeyBinding != null) {
          int n = this.hasMouseBind() ? this.getIntValue() - 100 : this.getIntValue();
          this.linkedKeyBinding.setKeyCode(n);
-         this.linkedKeyBinding.flag7 = this.requireShift;
-         this.linkedKeyBinding.flag5 = this.requireCtrl;
-         this.linkedKeyBinding.flag = this.requireAlt;
+         CheatBreaker.getInstance().setKeyBindingModifiers(this.linkedKeyBinding, this.requireShift, this.requireCtrl, this.requireAlt);
          KeyBinding.resetKeyBindingArrayAndHash();
       }
    }

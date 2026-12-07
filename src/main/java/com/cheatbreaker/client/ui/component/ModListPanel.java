@@ -353,7 +353,7 @@ public class ModListPanel extends Panel {
       super(f, n, n2, n3, n4);
 
       for (Object obj : list) {
-         if (obj != CheatBreaker.getInstance().getModManager().notificationsMod) {
+         if (!CheatBreaker.getInstance().isNotificationsMod(obj)) {
             ModListItem modListItem = new ModListItem(this, (AbstractMod)obj, f);
             this.modListItemList.add(modListItem);
             this.modListItemList2.add(modListItem);

@@ -24,7 +24,6 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.GlStateManager;
@@ -159,7 +158,7 @@ public class ModsScreen extends GuiScreen {
    @Override
    public void onGuiClosed() {
       Keyboard.enableRepeatEvents(false);
-      this.mc.entityRenderer.run();
+      CheatBreaker.getInstance().closeModsScreen();
    }
 
    public boolean drawModOutline(float f, AbstractMod abstractMod, ScaledResolution scaledResolution, int n, int n2, boolean flag) {
@@ -198,7 +197,7 @@ public class ModsScreen extends GuiScreen {
          Theme theme = CheatBreaker.getInstance().getConfigManager().theme;
          if (!this.flag2 && !(this.mc.currentScreen instanceof ProfileNameScreen)) {
             if (this.getPlacement(abstractMod) == null && !flag3) {
-               Gui.drawRectWithInnerBorder(
+               RenderUtils.drawRectWithInnerBorder(
                   0.0F,
                   0.0F,
                   abstractMod.hudWidth,
@@ -208,7 +207,7 @@ public class ModsScreen extends GuiScreen {
                   flag5 ? theme.getUnselecHoveringOvColorValue() : theme.getUnselectedOverlayColorValue()
                );
             } else {
-               Gui.drawRectWithInnerBorder(
+               RenderUtils.drawRectWithInnerBorder(
                   0.0F,
                   0.0F,
                   abstractMod.hudWidth,
@@ -283,16 +282,16 @@ public class ModsScreen extends GuiScreen {
             float f3 = 4.0F;
             if (this.intValue2 == -1 && flag9) {
                GL11.glTranslatef(0.0F, 0.0F, 0.0F);
-               Gui.drawRect(-f3 / 2.0F, -f3 / 2.0F, f3 / 2.0F, f3 / 2.0F, -16711936);
+               RenderUtils.drawRect(-f3 / 2.0F, -f3 / 2.0F, f3 / 2.0F, f3 / 2.0F, -16711936);
             } else if (this.intValue2 == -1 && flag7) {
                GL11.glTranslatef(abstractMod.hudWidth / f2, 0.0F, 0.0F);
-               Gui.drawRect(-f3 / 2.0F, -f3 / 2.0F, f3 / 2.0F, f3 / 2.0F, -16711936);
+               RenderUtils.drawRect(-f3 / 2.0F, -f3 / 2.0F, f3 / 2.0F, f3 / 2.0F, -16711936);
             } else if (this.intValue2 == -1 && flag10) {
                GL11.glTranslatef(abstractMod.hudWidth / f2, abstractMod.hudHeight / f2, 0.0F);
-               Gui.drawRect(-f3 / 2.0F, -f3 / 2.0F, f3 / 2.0F, f3 / 2.0F, -16711936);
+               RenderUtils.drawRect(-f3 / 2.0F, -f3 / 2.0F, f3 / 2.0F, f3 / 2.0F, -16711936);
             } else if (this.intValue2 == -1 && flag8) {
                GL11.glTranslatef(0.0F, abstractMod.hudHeight / f2, 0.0F);
-               Gui.drawRect(-f3 / 2.0F, -f3 / 2.0F, f3 / 2.0F, f3 / 2.0F, -16711936);
+               RenderUtils.drawRect(-f3 / 2.0F, -f3 / 2.0F, f3 / 2.0F, f3 / 2.0F, -16711936);
             }
 
             GlStateManager.popMatrix();
@@ -341,7 +340,7 @@ public class ModsScreen extends GuiScreen {
    @Override
    public void initGui() {
       modsScreen = this;
-      this.run2();
+      CheatBreaker.getInstance().initModsScreen(this);
       Keyboard.enableRepeatEvents(true);
       this.mods = new ArrayList<>();
       this.mods.addAll(CheatBreaker.getInstance().getModManager().abstractModList);
@@ -386,7 +385,9 @@ public class ModsScreen extends GuiScreen {
       this.panels.add(this.themeManagerPanel);
       this.eye64Png = new Button(null, "eye-64.png", 4, n2 - 32, 28, 28, theme.getNormalHighlightColorValue(), f);
       this.button = new Button(null, "?", 36, n2 - 32, 28, 28, theme.getNormalHighlightColorValue(), f);
-      this.shirt64Png = new Button(null, "shirt-64.png", 68, n2 - 32, 28, 28, theme.getNormalHighlightColorValue(), f);
+      this.shirt64Png = CheatBreaker.getInstance().hasCosmeticsScreen()
+         ? new Button(null, "shirt-64.png", 68, n2 - 32, 28, 28, theme.getNormalHighlightColorValue(), f)
+         : null;
       this.intValue4 = 0;
       if (CheatBreaker.getInstance().getModManager().check()) {
          this.intValue4++;
@@ -424,9 +425,9 @@ public class ModsScreen extends GuiScreen {
       GlStateManager.pushMatrix();
       GL11.glTranslatef(4.0F, this.height - 245.0F * f, 0.0F);
       GL11.glScalef(f, f, f);
-      Gui.drawRect(0.0F, 0.0F, 240.0F, 200.0F, -1895825408);
+      RenderUtils.drawRect(0.0F, 0.0F, 240.0F, 200.0F, -1895825408);
       CheatBreaker.getInstance().getFontManager().ubuntuM16.drawString("Shortcuts & Movement", 4.0F, 2.0F, -1);
-      Gui.drawRect(4.0F, 12.0F, 234.0F, 12.5F, 1342177279);
+      RenderUtils.drawRect(4.0F, 12.0F, 234.0F, 12.5F, 1342177279);
       int n = 16;
       String str = Minecraft.isRunningOnMac ? "CMD" : "CTRL";
       int n2 = Minecraft.isRunningOnMac ? 2 : 0;
@@ -746,7 +747,7 @@ public class ModsScreen extends GuiScreen {
    @Override
    public void drawScreen(int n, int n2, float f) {
       super.drawScreen(n, n2, f);
-      this.run();
+      CheatBreaker.getInstance().drawModsScreen(this);
       ScaledResolution scaledResolution = new ScaledResolution(this.mc);
       Theme theme = CheatBreaker.getInstance().getConfigManager().theme;
       float f2 = 1.0F / CheatBreaker.getInstance().getUiManager().getFloatValue();
@@ -929,7 +930,9 @@ public class ModsScreen extends GuiScreen {
       int n4 = (int)(this.height / f2);
       this.eye64Png.render(n, n2, f);
       this.button.render(n, n2, f);
-      this.shirt64Png.render(n, n2, f);
+      if (this.shirt64Png != null) {
+         this.shirt64Png.render(n, n2, f);
+      }
       boolean equalsIgnoreCase = CheatBreaker.getInstance().getKeybindSettings().logoAnimation.getStringValue().equalsIgnoreCase("Original");
       this.drawBackdrop(equalsIgnoreCase, f2);
 
@@ -956,7 +959,7 @@ public class ModsScreen extends GuiScreen {
       if (this.intValue2 != -1) {
          if (Mouse.isButtonDown(0)) {
             if (this.intValue2 != n && this.intValue3 != n2) {
-               drawRectWithInnerBorder(this.intValue2, this.intValue3, n, n2, 0.49F, theme.getSelectionOutlineColorValue(), theme.getSelectionColorValue());
+               RenderUtils.drawRectWithInnerBorder(this.intValue2, this.intValue3, n, n2, 0.49F, theme.getSelectionOutlineColorValue(), theme.getSelectionColorValue());
             }
          } else {
             this.selectedMods.clear();
@@ -1024,8 +1027,8 @@ public class ModsScreen extends GuiScreen {
          this.modListPanel.searchMods.setFocused(false);
       }
 
-      if (this.shirt64Png.isMouseOver(n, n2)) {
-         Minecraft.getMinecraft().displayGuiScreen(new CosmeticsScreen());
+      if (this.shirt64Png != null && this.shirt64Png.isMouseOver(n, n2)) {
+         CheatBreaker.getInstance().openCosmeticsScreen();
          Minecraft.getMinecraft().getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("gui.button.press"), 1.0F));
       }
 
@@ -1295,7 +1298,7 @@ public class ModsScreen extends GuiScreen {
                      if (flag) {
                         GlStateManager.pushMatrix();
                         abstractMod.applyHudTransformForSize(scaledResolution);
-                        Gui.drawRectWithInnerBorder(0.0F, 0.0F, abstractMod.hudWidth, abstractMod.hudHeight, 0.5F, 0, 449387978);
+                        RenderUtils.drawRectWithInnerBorder(0.0F, 0.0F, abstractMod.hudWidth, abstractMod.hudHeight, 0.5F, 0, 449387978);
                         GlStateManager.popMatrix();
                      }
                   }
@@ -1316,7 +1319,7 @@ public class ModsScreen extends GuiScreen {
 
    @Override
    public void keyTyped(char c, int n) throws java.io.IOException {
-      if (CheatBreaker.getInstance().getModManager().autoTextMod.getActiveHotkey().equals("") && modsScreen.settingsPanel.keybindComponent == null) {
+      if (!CheatBreaker.getInstance().isEditingAutoTextHotkey() && modsScreen.settingsPanel.keybindComponent == null) {
          super.keyTyped(c, n);
       }
 

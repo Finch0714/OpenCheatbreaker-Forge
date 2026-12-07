@@ -1,11 +1,8 @@
 package com.cheatbreaker.client.font;
 
 import com.cheatbreaker.client.manager.AbstractManager;
-import com.cheatbreaker.client.util.Logging;
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.Properties;
+import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.client.renderer.ThreadDownloadImageData;
 import net.minecraft.util.ResourceLocation;
 
@@ -13,7 +10,7 @@ public class FontManager extends AbstractManager {
    public CustomFontRenderer robotoRegular13;
    public CustomFontRenderer playRegular14;
    public CustomFontRenderer playBold18;
-   public Object2ObjectOpenHashMap<String, ResourceLocation> object2ObjectOpenHashMap = new Object2ObjectOpenHashMap();
+   public Map<String, ResourceLocation> object2ObjectOpenHashMap = new HashMap<>();
    public ResourceLocation playBoldTtf = new ResourceLocation("client/font/Play-Bold.ttf");
    public CustomFontRenderer ubuntuM14;
    public ResourceLocation robotoRegularTtf = new ResourceLocation("client/font/Roboto-Regular.ttf");
@@ -46,27 +43,6 @@ public class FontManager extends AbstractManager {
       }
 
       return orDefault;
-   }
-
-   public void loadAppProperties() {
-      try {
-         ResourceLocation resourceLocation = new ResourceLocation("client/properties/app.properties");
-         InputStream inputStream = this.mc.getResourceManager().getResource(resourceLocation).getInputStream();
-         if (inputStream == null) {
-            return;
-         }
-
-         Properties properties = new Properties();
-         properties.load(inputStream);
-         inputStream.close();
-         this.cheatBreaker.setCommitId(properties.getProperty("git.commit.id.abbrev"));
-         this.cheatBreaker.setGitCommit(properties.getProperty("git.commit.id"));
-         this.cheatBreaker.setBranch(properties.getProperty("git.branch"));
-         this.cheatBreaker.setClientVersion(properties.getProperty("client.version"));
-         this.cheatBreaker.setClientBuildType(properties.getProperty("client.build.type"));
-      } catch (IOException e) {
-         Logging.debug("Failed to load client properties.");
-      }
    }
 
    public void createFonts() {

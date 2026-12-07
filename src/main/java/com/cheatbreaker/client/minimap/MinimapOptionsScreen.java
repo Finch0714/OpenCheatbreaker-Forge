@@ -44,7 +44,7 @@ public class MinimapOptionsScreen extends AbstractMinimapScreen {
          );
          this.getButtonList().add(minimapOptionButton);
          if (minimapOption.equals(MinimapOption.CAVEMODE)) {
-            minimapOptionButton.enabled = this.minimapSettings.caveModeAllowed && this.voxelMap.getRadar() != null;
+            minimapOptionButton.enabled = this.minimapSettings.caveModeAllowed;
          }
 
          n++;

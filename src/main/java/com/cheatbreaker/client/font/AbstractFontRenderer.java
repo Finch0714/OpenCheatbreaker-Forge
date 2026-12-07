@@ -1,5 +1,6 @@
 package com.cheatbreaker.client.font;
 
+import com.cheatbreaker.client.CheatBreaker;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
@@ -25,10 +26,9 @@ public class AbstractFontRenderer {
 
    public AbstractFontRenderer(ResourceLocation resourceLocation, float f) {
       Font font;
-      try {
-         InputStream inputStream = Minecraft.getMinecraft() != null && Minecraft.getMinecraft().getResourceManager() != null
-            ? Minecraft.getMinecraft().getResourceManager().getResource(resourceLocation).getInputStream()
-            : Minecraft.getMinecraft().getMcDefaultResourcePack().getResourceStream(resourceLocation);
+      try (InputStream inputStream = Minecraft.getMinecraft() != null && Minecraft.getMinecraft().getResourceManager() != null
+         ? Minecraft.getMinecraft().getResourceManager().getResource(resourceLocation).getInputStream()
+         : CheatBreaker.getInstance().openDefaultResource(resourceLocation)) {
          font = Font.createFont(0, inputStream).deriveFont(f);
       } catch (Exception e) {
          font = new Font("Arial", 0, (int)f);

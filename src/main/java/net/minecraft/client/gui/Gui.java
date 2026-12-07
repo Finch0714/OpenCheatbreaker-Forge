@@ -1,5 +1,6 @@
 package net.minecraft.client.gui;
 
+import com.cheatbreaker.client.render.RenderUtils;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.WorldRenderer;
@@ -168,89 +169,22 @@ public class Gui {
    }
 
    public static void drawRect(float f, float f2, float f3, float f4, int n) {
-      if (f < f3) {
-         float f5 = f;
-         f = f3;
-         f3 = f5;
-      }
-
-      if (f2 < f4) {
-         float f5 = f2;
-         f2 = f4;
-         f4 = f5;
-      }
-
-      float f5 = (n >> 24 & 0xFF) / 255.0F;
-      float f6 = (n >> 16 & 0xFF) / 255.0F;
-      float f7 = (n >> 8 & 0xFF) / 255.0F;
-      float f8 = (n & 0xFF) / 255.0F;
-      Tessellator instance = Tessellator.getInstance();
-      WorldRenderer worldRenderer = instance.getWorldRenderer();
-      GlStateManager.disableCull();
-      GlStateManager.enableBlend();
-      GlStateManager.disableTexture2D();
-      GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
-      GlStateManager.shadeModel(7425);
-      worldRenderer.begin(7, DefaultVertexFormats.POSITION_COLOR);
-      worldRenderer.pos(f, f4, 0.0).color(f6, f7, f8, f5).endVertex();
-      worldRenderer.pos(f3, f4, 0.0).color(f6, f7, f8, f5).endVertex();
-      worldRenderer.pos(f3, f2, 0.0).color(f6, f7, f8, f5).endVertex();
-      worldRenderer.pos(f, f2, 0.0).color(f6, f7, f8, f5).endVertex();
-      instance.draw();
-      GlStateManager.enableTexture2D();
-      GlStateManager.disableBlend();
-      GlStateManager.enableCull();
-      GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+      RenderUtils.drawRect(f, f2, f3, f4, n);
    }
 
    public static void drawRectWithOuterBorder(float f, float f2, float f3, float f4, float f5, int n, int n2) {
-      drawRect(f, f2, f3, f4, n2);
-      drawRect(f - f5, f2 - f5, f, f4 + f5, n);
-      drawRect(f3, f2 - f5, f3 + f5, f4 + f5, n);
-      drawRect(f, f2 - f5, f3, f2, n);
-      drawRect(f, f4, f3, f4 + f5, n);
+      RenderUtils.drawRectWithOuterBorder(f, f2, f3, f4, f5, n, n2);
    }
 
    public static void drawInnerBorder(float f, float f2, float f3, float f4, float f5, int n) {
-      drawRect(f, f2 + f5, f + f5, f4 - f5, n);
-      drawRect(f3 - f5, f2 + f5, f3, f4 - f5, n);
-      drawRect(f, f2, f3, f2 + f5, n);
-      drawRect(f, f4 - f5, f3, f4, n);
+      RenderUtils.drawInnerBorder(f, f2, f3, f4, f5, n);
    }
 
    public static void drawRectWithInnerBorder(float f, float f2, float f3, float f4, float f5, int n, int n2) {
-      drawRect(f + f5, f2 + f5, f3 - f5, f4 - f5, n2);
-      drawRect(f, f2 + f5, f + f5, f4 - f5, n);
-      drawRect(f3 - f5, f2 + f5, f3, f4 - f5, n);
-      drawRect(f, f2, f3, f2 + f5, n);
-      drawRect(f, f4 - f5, f3, f4, n);
+      RenderUtils.drawRectWithInnerBorder(f, f2, f3, f4, f5, n, n2);
    }
 
    public void drawGradientRect(float f, float f2, float f3, float f4, int n, int n2) {
-      float f5 = (n >> 24 & 0xFF) / 255.0F;
-      float f6 = (n >> 16 & 0xFF) / 255.0F;
-      float f7 = (n >> 8 & 0xFF) / 255.0F;
-      float f8 = (n & 0xFF) / 255.0F;
-      float f9 = (n2 >> 24 & 0xFF) / 255.0F;
-      float f10 = (n2 >> 16 & 0xFF) / 255.0F;
-      float f11 = (n2 >> 8 & 0xFF) / 255.0F;
-      float f12 = (n2 & 0xFF) / 255.0F;
-      GlStateManager.disableTexture2D();
-      GlStateManager.enableBlend();
-      GlStateManager.disableAlpha();
-      GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
-      GlStateManager.shadeModel(7425);
-      Tessellator instance = Tessellator.getInstance();
-      WorldRenderer worldRenderer = instance.getWorldRenderer();
-      worldRenderer.begin(7, DefaultVertexFormats.POSITION_COLOR);
-      worldRenderer.pos(f3, f2, zLevel).color(f6, f7, f8, f5).endVertex();
-      worldRenderer.pos(f, f2, zLevel).color(f6, f7, f8, f5).endVertex();
-      worldRenderer.pos(f, f4, zLevel).color(f10, f11, f12, f9).endVertex();
-      worldRenderer.pos(f3, f4, zLevel).color(f10, f11, f12, f9).endVertex();
-      instance.draw();
-      GlStateManager.shadeModel(7424);
-      GlStateManager.disableBlend();
-      GlStateManager.enableAlpha();
-      GlStateManager.enableTexture2D();
+      RenderUtils.drawGradientRect(f, f2, f3, f4, n, n2, zLevel);
    }
 }

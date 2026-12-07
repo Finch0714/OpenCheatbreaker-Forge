@@ -77,6 +77,7 @@ import com.cheatbreaker.client.mod.impl.TrimpMod;
 import com.cheatbreaker.client.mod.impl.VersionWatermarkMod;
 import com.cheatbreaker.client.mod.impl.ViewBobbingMod;
 import com.cheatbreaker.client.mod.impl.VoiceChatUIMod;
+import com.cheatbreaker.client.mod.impl.WindowSizeMod;
 import com.cheatbreaker.client.mod.impl.ZansMinimapMod;
 import com.cheatbreaker.client.mod.setting.Setting;
 import com.cheatbreaker.client.mod.setting.SettingType;
@@ -93,6 +94,7 @@ import java.util.Map;
 import net.minecraft.block.BlockBush;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.EnumChatFormatting;
 
@@ -230,6 +232,14 @@ public class ModManager {
       this.text = str;
    }
 
+   public boolean isCrosshairTeammate(EntityPlayer player) {
+      return this.teamManager.getTeamMemberList().toString().contains(player.getUniqueID().toString());
+   }
+
+   private void registerHudMods() {
+      this.abstractModList.add(new WindowSizeMod());
+   }
+
    public ModManager(EventBus eventBus) {
       this.abstractModList.add(this.coordinatesMod = new CoordinatesMod());
       this.abstractModList.add(this.zansMinimapMod = new ZansMinimapMod());
@@ -282,6 +292,7 @@ public class ModManager {
       this.abstractModList.add(this.packDisplayMod = new PackDisplayMod());
       this.abstractModList.add(this.motionBlurMod = new MotionBlurMod());
       this.abstractModList.add(new VoiceChatUIMod());
+      this.registerHudMods();
       if (Minecraft.getMinecraft().isDemo()) {
          this.abstractModList.add(this.demoTimerMod = new DemoTimerMod());
       }

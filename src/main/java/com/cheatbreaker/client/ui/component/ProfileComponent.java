@@ -3,7 +3,6 @@ package com.cheatbreaker.client.ui.component;
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.config.Profile;
 import com.cheatbreaker.client.event.CustomEvent;
-import com.cheatbreaker.client.mod.impl.AutoTextMod;
 import com.cheatbreaker.client.render.RenderUtils;
 import com.cheatbreaker.client.ui.screen.ModsScreen;
 import com.cheatbreaker.client.ui.screen.ProfileNameScreen;
@@ -12,7 +11,6 @@ import java.io.File;
 import java.util.Collections;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.ResourceLocation;
 import org.lwjgl.opengl.GL11;
@@ -35,7 +33,7 @@ public class ProfileComponent extends SettingComponent {
          && n < (this.x + this.width - (this.profile.isFlag() ? 0 : 30)) * 1.0F / CheatBreaker.getInstance().getUiManager().getFloatValue()
          && this.isMouseOver(n, n2);
       byte b = 75;
-      Gui.drawRect(this.x, this.y + this.height - 1, this.x + this.width, this.y + this.height, this.theme.getPrimaryTextColorValue2());
+      RenderUtils.drawRect(this.x, this.y + this.height - 1, this.x + this.width, this.y + this.height, this.theme.getPrimaryTextColorValue2());
       if (flag) {
          if (this.intValue < b) {
             float animationStep = ModsScreen.animationStep(790.0F);
@@ -51,7 +49,7 @@ public class ProfileComponent extends SettingComponent {
 
       if (this.intValue > 0) {
          float f2 = (float)this.intValue / b * 100.0F;
-         Gui.drawRect(
+         RenderUtils.drawRect(
             this.x + 12,
             (int)(this.y + (this.height - this.height * f2 / 100.0F)),
             this.x + this.width - (this.profile.isFlag() ? 0 : 30),
@@ -225,10 +223,7 @@ public class ProfileComponent extends SettingComponent {
          } else if (CheatBreaker.getInstance().getConfigManager().profile != null && CheatBreaker.getInstance().getConfigManager().profile != this.profile) {
             Minecraft.getMinecraft().getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("gui.button.press"), 1.0F));
             CheatBreaker.getInstance().configFileManager.saveProfile(CheatBreaker.getInstance().getConfigManager().profile.getText());
-            AutoTextMod autoTextMod = CheatBreaker.getInstance().getModManager().autoTextMod;
-            autoTextMod.getSettings().removeIf(setting -> setting.getName().startsWith("Hot key"));
-            CheatBreaker.getInstance().getModManager().autoTextMod.hotkeySettings.clear();
-            CheatBreaker.getInstance().getModManager().autoTextMod.nextHotkeyIndex = 1;
+            CheatBreaker.getInstance().resetAutoTextHotkeys(false);
             CheatBreaker.getInstance().getConfigManager().profile = this.profile;
             CheatBreaker.getInstance().configFileManager.loadProfile(CheatBreaker.getInstance().getConfigManager().profile.getText());
             CheatBreaker.getInstance().getEventBus().handleEvent(new CustomEvent(this.profile));

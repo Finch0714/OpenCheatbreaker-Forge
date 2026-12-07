@@ -6,7 +6,6 @@ import com.cheatbreaker.client.mod.setting.Setting;
 import com.cheatbreaker.client.mod.setting.SettingGroup;
 import com.cheatbreaker.client.mod.setting.SettingsLevel;
 import com.cheatbreaker.client.ui.AnchorPoint;
-import com.cheatbreaker.client.ui.screen.FriendsScreen;
 import com.cheatbreaker.client.ui.screen.ModSettingsScreen;
 import com.cheatbreaker.client.ui.screen.ModsScreen;
 import com.cheatbreaker.client.ui.screen.ProfileNameScreen;
@@ -114,7 +113,7 @@ public abstract class AbstractHudMod extends AbstractMod {
          .withParents(this.scaleSettings);
       this.hudConditionSettings = new SettingGroup(this, "Hud Condition Settings").changeValue(false).setCustomizationLevel(SettingsLevel.ADVANCED);
       this.debugView = new AbstractHudMod.HudVisibilityCondition("Debug View").setCondition(() -> this.mc.gameSettings.showDebugInfo);
-      this.friendMenu = new AbstractHudMod.HudVisibilityCondition("Friend Menu").setCondition(() -> this.mc.currentScreen instanceof FriendsScreen);
+      this.friendMenu = new AbstractHudMod.HudVisibilityCondition("Friend Menu").setCondition(() -> this.cheatBreaker.isFriendsScreenOpen());
       this.chat = new AbstractHudMod.HudVisibilityCondition("Chat").setCondition(() -> this.mc.ingameGUI.getChatGUI().getChatOpen());
       this.containers = new AbstractHudMod.HudVisibilityCondition("Containers").setCondition(() -> this.mc.currentScreen instanceof GuiContainer);
       this.singleplayer = new AbstractHudMod.HudVisibilityCondition("Singleplayer").setCondition(() -> this.mc.isSingleplayer());

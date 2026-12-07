@@ -2,7 +2,6 @@ package com.cheatbreaker.client.mod.impl;
 
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.event.ScaledResolutionEvent3;
-import com.cheatbreaker.client.minimap.Waypoint;
 import com.cheatbreaker.client.mod.AbstractHudMod;
 import com.cheatbreaker.client.mod.setting.Setting;
 import com.cheatbreaker.client.mod.setting.SettingGroup;
@@ -10,9 +9,7 @@ import com.cheatbreaker.client.mod.setting.SettingsLevel;
 import com.cheatbreaker.client.render.RenderUtils;
 import com.cheatbreaker.client.ui.AnchorPoint;
 import com.cheatbreaker.client.ui.GuiUtils;
-import java.util.UUID;
 import net.minecraft.client.entity.EntityPlayerSP;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
@@ -86,7 +83,7 @@ public class DirectionHUDMod extends AbstractHudMod {
       this.mc.fontRendererObj.drawString("|§r", b + 32, b2 + 5, this.markerColor.getColorValue());
       if (this.showBorder.getBooleanValue()) {
          float floatValue = this.borderThickness.getFloatValue();
-         Gui.drawInnerBorder(-floatValue, -floatValue, 66.0F + floatValue, 12.0F + floatValue, floatValue, this.borderColor.getColorValue());
+         RenderUtils.drawInnerBorder(-floatValue, -floatValue, 66.0F + floatValue, 12.0F + floatValue, floatValue, this.borderColor.getColorValue());
       }
    }
 
@@ -113,20 +110,7 @@ public class DirectionHUDMod extends AbstractHudMod {
             RenderUtils.drawTriangleDown(f, f2, 6.0F, this.markerColor.getColorValue());
             this.setHudSize((Float)this.width.getValue(), 32.0F);
 
-            for (Waypoint waypoint : this.cheatBreaker.getModManager().zansMinimapMod.getVoxelMap().getWaypointManager().getWaypoints()) {
-               if (waypoint.isActive()) {
-                  this.handleEntityPlayer(thePlayer, waypoint, f, f2, computeFloat);
-               }
-            }
-
-            for (TeamMember teamMember : CheatBreaker.getInstance().getModManager().teamManager.getTeamMemberList()) {
-               EntityPlayer playerEntityByUUID = this.mc.theWorld.getPlayerEntityByUUID(UUID.fromString(teamMember.getPlayerId()));
-               if (playerEntityByUUID == null) {
-                  this.handleEntityPlayer(thePlayer, teamMember.getVec3().xCoord, teamMember.getVec3().zCoord, teamMember.getColor().getRGB(), f, computeFloat);
-               } else if (playerEntityByUUID != this.mc.thePlayer) {
-                  this.handleEntityPlayer(thePlayer, playerEntityByUUID.posX, playerEntityByUUID.posZ, teamMember.getColor().getRGB(), f, computeFloat);
-               }
-            }
+            this.cheatBreaker.renderCompassMarkers(this, thePlayer, f, f2, computeFloat);
 
             f2 += 8.0F;
 
@@ -268,9 +252,9 @@ public class DirectionHUDMod extends AbstractHudMod {
       this.addEventHandler(ScaledResolutionEvent3.class, this::onScaledResolutionEvent3);
    }
 
-   public void handleEntityPlayer(EntityPlayer entityPlayer, Waypoint waypoint, float f, float f2, float f3) {
-      float f4 = (float)(entityPlayer.posZ - waypoint.getZ());
-      float f5 = (float)(entityPlayer.posX - waypoint.getX());
+   public void renderWaypointMarker(EntityPlayer entityPlayer, double x, double z, int color, float f, float f2, float f3) {
+      float f4 = (float)(entityPlayer.posZ - z);
+      float f5 = (float)(entityPlayer.posX - x);
       float f6 = (float)(Math.atan2(f4, f5) * 180.0 / Math.PI + 90.0);
       float f7 = 300.0F * f6 / 360.0F - 300.0F * f3 / 360.0F;
       if (f7 > 150.0F) {
@@ -283,7 +267,7 @@ public class DirectionHUDMod extends AbstractHudMod {
 
       int n;
       if ((n = 255 - (int)(Math.abs(f7) / ((Float)this.width.getValue() / 2.0F) * 255.0F)) >= 35) {
-         RenderUtils.drawTriangleDown(f + f7, f2, 6.0F, n << 24 | waypoint.getRgbColor() & 16777215);
+         RenderUtils.drawTriangleDown(f + f7, f2, 6.0F, n << 24 | color & 16777215);
       }
    }
 

@@ -56,9 +56,7 @@ public class GlBufferedImage extends BufferedImage {
    }
 
    public void uploadTexture() {
-      if (this.textureId != 0) {
-         GL11.glDeleteTextures(this.textureId);
-      } else {
+      if (this.textureId == 0) {
          this.textureId = GL11.glGenTextures();
       }
 
@@ -89,7 +87,7 @@ public class GlBufferedImage extends BufferedImage {
          }
       }
 
-      GL11.glBindTexture(3553, this.textureId);
+      GlUtils.bindTextureId(this.textureId);
       GL11.glTexParameteri(3553, 10241, 9728);
       GL11.glTexParameteri(3553, 10240, 9728);
       GL11.glTexParameteri(3553, 10242, 33071);

@@ -1,9 +1,7 @@
 package com.cheatbreaker.client.minimap;
 
-import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.util.Translations;
 import java.util.Random;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.client.renderer.GlStateManager;
@@ -164,7 +162,7 @@ public class WaypointEditScreen extends AbstractMinimapScreen {
    public void run10() {
       if (this.waypoint.dimensions.size() > 1
          && this.waypoint.dimensions.contains(this.dimensionContainer.id)
-         && this.dimensionContainer.id != Minecraft.getMinecraft().thePlayer.dimension) {
+         && this.dimensionContainer.id != this.mc.thePlayer.dimension) {
          this.waypoint.dimensions.remove(new Integer(this.dimensionContainer.id));
       } else if (!this.waypoint.dimensions.contains(this.dimensionContainer.id)) {
          this.waypoint.dimensions.add(new Integer(this.dimensionContainer.id));
@@ -173,7 +171,7 @@ public class WaypointEditScreen extends AbstractMinimapScreen {
 
    @Override
    public void actionPerformed(GuiButton guiButton) {
-      if (guiButton.enabled) {
+      if (guiButton.enabled && MinimapMap.isAllowed(this.mc)) {
          if (guiButton.id == 2) {
             this.waypoint.enabled = !this.waypoint.enabled;
          }
@@ -186,11 +184,7 @@ public class WaypointEditScreen extends AbstractMinimapScreen {
             if (this.waypointsScreen != null) {
                this.waypointsScreen.confirmClicked(false, 0);
             } else {
-               if ((Boolean)CheatBreaker.getInstance().getKeybindSettings().guiBlur.getValue()) {
-                  this.mc.entityRenderer.run();
-               }
-
-               this.getMc().displayGuiScreen(null);
+               MinimapPlatform.closeWaypointEditor(this.mc);
             }
          } else if (guiButton.id == 0) {
             this.waypoint.name = this.guiTextField2.getText();
@@ -201,11 +195,7 @@ public class WaypointEditScreen extends AbstractMinimapScreen {
                this.waypointsScreen.confirmClicked(true, 0);
             } else {
                this.waypointManager.addWaypoint(this.waypoint);
-               if ((Boolean)CheatBreaker.getInstance().getKeybindSettings().guiBlur.getValue()) {
-                  Minecraft.getMinecraft().entityRenderer.run();
-               }
-
-               this.getMc().displayGuiScreen(null);
+               MinimapPlatform.closeWaypointEditor(this.mc);
             }
          }
       }

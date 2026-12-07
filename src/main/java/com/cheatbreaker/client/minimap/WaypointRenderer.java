@@ -1,6 +1,6 @@
 package com.cheatbreaker.client.minimap;
 
-import com.cheatbreaker.client.CheatBreaker;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.Tessellator;
@@ -17,8 +17,8 @@ import org.lwjgl.opengl.GL11;
 public class WaypointRenderer extends Render<EntityWaypointContainer> {
    public MinimapSettings minimapSettings = null;
 
-   public WaypointRenderer(MinimapSettings minimapSettings) {
-      super(RenderManager.renderManager);
+   public WaypointRenderer(RenderManager manager, MinimapSettings minimapSettings) {
+      super(manager);
       this.minimapSettings = minimapSettings;
    }
 
@@ -178,7 +178,7 @@ public class WaypointRenderer extends Render<EntityWaypointContainer> {
    }
 
    public void handleEntityWaypointContainer(EntityWaypointContainer entityWaypointContainer, double d, double d2, double d3, float f, float f2) {
-      if (CheatBreaker.getInstance().getModManager().zansMinimapMod.isEnabled()) {
+      if (MinimapPlatform.isEnabled() && MinimapMap.isAllowed(Minecraft.getMinecraft()) && this.renderManager.livingPlayer != null) {
          for (Waypoint waypoint : entityWaypointContainer.waypoints) {
             if (waypoint.isActive()) {
                int n = waypoint.getX();

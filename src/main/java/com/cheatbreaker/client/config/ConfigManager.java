@@ -32,7 +32,7 @@ public class ConfigManager extends AbstractManager {
          this.mc.mcDataDir + File.separator + "config" + File.separator + "cheatbreaker-client-" + ClientVersion.text + "-" + this.cheatBreaker.getBranch()
       );
       File file2 = new File(file + File.separator + "profiles");
-      if (!file.exists()) {
+      if (!file.exists() && this.cheatBreaker.migrateStandaloneConfig()) {
          file.mkdirs();
          File file3 = new File(this.mc.mcDataDir + File.separator + "config" + File.separator + "cheatbreaker-client-" + ClientVersion.text + "-master");
          File file4 = new File(
@@ -107,7 +107,7 @@ public class ConfigManager extends AbstractManager {
 
       if (file.exists()) {
          for (File file2 : Objects.requireNonNull(file.listFiles())) {
-            this.mc.stream.run11();
+            this.cheatBreaker.tickLegacyStream();
             if (file2.getName().endsWith(".json")) {
                this.cheatBreaker.configFileManager.loadTheme(file2.getName().replaceAll(".json", ""));
             }
@@ -158,7 +158,7 @@ public class ConfigManager extends AbstractManager {
       );
       if (file.exists()) {
          for (File file2 : Objects.requireNonNull(file.listFiles())) {
-            this.mc.stream.run11();
+            this.cheatBreaker.tickLegacyStream();
             if (file2.getName().endsWith(".json")) {
                this.cheatBreaker.profiles.add(new Profile(file2.getName().replace(".json", ""), false));
             }

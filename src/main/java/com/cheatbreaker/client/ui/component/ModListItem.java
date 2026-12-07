@@ -60,7 +60,7 @@ public class ModListItem extends SettingComponent {
             float f3 = Minecraft.getMinecraft().fontRendererObj.getStringWidth(str) * f2;
             if (this.abstractMod.getHudDisplayType() == null && !this.compact) {
                float f4 = (int)((this.x + 1 + this.width / 2 - f3 / 2.0F) / f2);
-               Minecraft.getMinecraft().fontRendererObj.drawString(str, f4, (int)((this.y + this.height / 2 - 32) / f2), -13750738);
+               Minecraft.getMinecraft().fontRendererObj.drawString(str, (int)f4, (int)((this.y + this.height / 2 - 32) / f2), -13750738);
             } else {
                float f4 = (int)((this.x + 1 + this.width / 2 - f3 / 2.0F) / f2);
                Minecraft.getMinecraft().fontRendererObj.drawStringWithShadow(str, f4, (int)((this.y + this.height / 2 - 32) / f2), -1);

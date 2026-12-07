@@ -3,7 +3,6 @@ package com.cheatbreaker.client.ui.component;
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.render.RenderUtils;
 import com.cheatbreaker.client.ui.screen.ModsScreen;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.ResourceLocation;
 
@@ -17,7 +16,7 @@ public class SettingsNavigationItem extends SettingComponent {
    public void render(int n, int n2, float f) {
       boolean isMouseOver = this.isMouseOver(n, n2);
       byte b = 75;
-      Gui.drawRect(this.x, this.y + this.height - 1, this.x + this.width, this.y + this.height, this.theme.getPrimaryTextColorValue2());
+      RenderUtils.drawRect(this.x, this.y + this.height - 1, this.x + this.width, this.y + this.height, this.theme.getPrimaryTextColorValue2());
       float animationStep = ModsScreen.animationStep(790.0F);
       if (isMouseOver) {
          if (this.intValue < b) {
@@ -32,7 +31,7 @@ public class SettingsNavigationItem extends SettingComponent {
 
       if (this.intValue > 0) {
          float f2 = (float)this.intValue / b * 100.0F;
-         Gui.drawRect(this.x, (int)(this.y + (this.height - this.height * f2 / 100.0F)), this.x + this.width, this.y + this.height, this.intValue2);
+         RenderUtils.drawRect(this.x, (int)(this.y + (this.height - this.height * f2 / 100.0F)), this.x + this.width, this.y + this.height, this.intValue2);
       }
 
       float red = RenderUtils.toColor(this.theme.getPrimaryTextColorValue()).getRed();

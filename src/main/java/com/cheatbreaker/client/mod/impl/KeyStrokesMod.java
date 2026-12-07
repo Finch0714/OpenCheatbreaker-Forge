@@ -13,6 +13,7 @@ import com.cheatbreaker.client.ui.screen.ModsScreen;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.settings.GameSettings;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.util.ResourceLocation;
 import org.lwjgl.input.Keyboard;
@@ -523,7 +524,7 @@ public class KeyStrokesMod extends AbstractHudMod {
             }
          }
 
-         return buttonName;
+         return buttonName == null ? GameSettings.getKeyDisplayString(n) : buttonName;
       } else {
          if (this.literalKeys.getBooleanValue()) {
             switch (n) {
@@ -566,8 +567,15 @@ public class KeyStrokesMod extends AbstractHudMod {
             }
          }
 
-         return Keyboard.getKeyName(n);
+         String keyName = n < Keyboard.KEYBOARD_SIZE ? Keyboard.getKeyName(n) : null;
+         return keyName == null ? GameSettings.getKeyDisplayString(n) : keyName;
       }
+   }
+
+   @Override
+   public void onEnable() {
+      super.onEnable();
+      this.rebuildKeys();
    }
 
    public void onIntEvent1(IntEvent1 intEvent1) {

@@ -1,0 +1,9 @@
+[
+  {
+    "modid": "opencheatbreaker",
+    "name": "OpenCheatBreaker Forge",
+    "description": "Client-side HUD modules and HUD editor for Forge 1.8.9.",
+    "version": "1.8.9",
+    "mcversion": "1.8.9"
+  }
+]

@@ -7,7 +7,6 @@ import com.cheatbreaker.client.render.RenderUtils;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.ResourceLocation;
 import org.lwjgl.input.Keyboard;
@@ -59,7 +58,7 @@ public class SliderComponent extends SettingControl {
             .getFontManager()
             .ubuntuM16
             .drawCenteredString(this.setting.getCenterLabel(), this.x + 172 + s / 2, this.y - 2, this.theme.getTextColor2Value());
-         Gui.drawRect(this.x + 172 + s / 2 - 0.5F, this.y + 8, this.x + 172.0F + s / 2.0F + 0.5F, this.y + 14, this.theme.getPrimaryTextColorValue());
+         RenderUtils.drawRect(this.x + 172 + s / 2 - 0.5F, this.y + 8, this.x + 172.0F + s / 2.0F + 0.5F, this.y + 14, this.theme.getPrimaryTextColorValue());
          this.flag3 = true;
       }
 
@@ -75,7 +74,7 @@ public class SliderComponent extends SettingControl {
             this.setting.getLeftIconScale(),
             this.setting.getLeftIconScale()
          );
-         Gui.drawRect(this.x + 180.0F - 0.5F, this.y + 12, this.x + 180.0F + 0.5F, this.y + 14, this.theme.getPrimaryTextColorValue());
+         RenderUtils.drawRect(this.x + 180.0F - 0.5F, this.y + 12, this.x + 180.0F + 0.5F, this.y + 14, this.theme.getPrimaryTextColorValue());
          GlStateManager.color(red, green, blue, 0.43F);
          RenderUtils.drawTexture(
             this.clientIcons2,
@@ -84,7 +83,7 @@ public class SliderComponent extends SettingControl {
             this.setting.getRightIconScale(),
             this.setting.getRightIconScale()
          );
-         Gui.drawRect(
+         RenderUtils.drawRect(
             this.x + 170.0F + s - 10.0F - 0.5F, this.y + 12, this.x + 170.0F + s - 10.0F + 0.5F, this.y + 14, this.theme.getPrimaryTextColorValue()
          );
          this.flag2 = true;

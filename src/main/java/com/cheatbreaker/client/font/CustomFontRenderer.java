@@ -2,10 +2,10 @@ package com.cheatbreaker.client.font;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.cheatbreaker.client.CheatBreaker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.ResourceLocation;
 import org.lwjgl.opengl.GL11;
 
@@ -98,7 +98,7 @@ public class CustomFontRenderer extends AbstractFontRenderer {
                }
 
                sb2.append(str4).append("\n");
-               String formatText = EnumChatFormatting.formatText(sb.toString());
+               String formatText = CheatBreaker.getInstance().lastColorCode(sb.toString());
                sb.setLength(0);
                sb.append(str3).append(formatText);
             }
@@ -249,7 +249,7 @@ public class CustomFontRenderer extends AbstractFontRenderer {
       super(resourceLocation, f);
 
       try {
-         Minecraft.getMinecraft().stream.run11();
+         CheatBreaker.getInstance().tickLegacyStream();
       } catch (NullPointerException e) {
       }
 

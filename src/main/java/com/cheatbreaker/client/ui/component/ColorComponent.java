@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.WorldRenderer;
@@ -67,7 +66,7 @@ public class ColorComponent extends SettingControl {
             int n11 = n6 + n7 * b;
             String substring = str.substring(n11, n11 + 1);
             if (colorSwatch.isMouseOver(n3, n4)) {
-               Gui.drawRect(n9 + 12, n10 - 1, n9 + 26, n10 + 11, -1087492562);
+               RenderUtils.drawRect(n9 + 12, n10 - 1, n9 + 26, n10 + 11, -1087492562);
                CheatBreaker.getInstance().getFontManager().ubuntuM16.drawStringWithOutline("&" + substring, n9 + 14, n10, -1);
             }
          } else {
@@ -125,24 +124,24 @@ public class ColorComponent extends SettingControl {
 
       for (int i = 2; i < this.pickerHeight - 4.0F; i += 4) {
          if (!flag) {
-            Gui.drawRect(
+            RenderUtils.drawRect(
                this.pickerLeft + this.pickerWidth + 19.0F, this.pickerTop + i, this.pickerLeft + this.pickerWidth + 23.0F, this.pickerTop + i + 4.0F, -1
             );
-            Gui.drawRect(
+            RenderUtils.drawRect(
                this.pickerLeft + this.pickerWidth + 23.0F,
                this.pickerTop + i + 4.0F,
                this.pickerLeft + this.pickerWidth + 27.0F,
                this.pickerTop + i + 8.0F,
                -1
             );
-            Gui.drawRect(
+            RenderUtils.drawRect(
                this.pickerLeft + this.pickerWidth + 23.0F,
                this.pickerTop + i,
                this.pickerLeft + this.pickerWidth + 27.0F,
                this.pickerTop + i + 4.0F,
                -7303024
             );
-            Gui.drawRect(
+            RenderUtils.drawRect(
                this.pickerLeft + this.pickerWidth + 19.0F,
                this.pickerTop + i + 4.0F,
                this.pickerLeft + this.pickerWidth + 23.0F,
@@ -232,14 +231,14 @@ public class ColorComponent extends SettingControl {
             }
          }
 
-         if (this.setting == CheatBreaker.getInstance().getModManager().packTweaksMod.placedStringColor) {
+         if (CheatBreaker.getInstance().requiresWorldRendererReload(this.setting)) {
             Minecraft.getMinecraft().renderGlobal.loadRenderers();
          }
       }
    }
 
    public void drawHueSlider(int n, int n2) {
-      Gui.drawRect(
+      RenderUtils.drawRect(
          this.pickerLeft + this.pickerWidth + 4.0F,
          this.pickerTop - 1.0F,
          this.pickerLeft + this.pickerWidth + 14.0F,
@@ -265,16 +264,16 @@ public class ColorComponent extends SettingControl {
          }
 
          int n3 = Color.HSBtoRGB(i / this.pickerHeight, 1.0F, 1.0F);
-         Gui.drawRect(
+         RenderUtils.drawRect(
             this.pickerLeft + this.pickerWidth + 5.0F, this.pickerTop + i, this.pickerLeft + this.pickerWidth + 13.0F, this.pickerTop + i + 1.0F, n3
          );
       }
 
       float f = -1.0F + this.pickerHeight * this.hue;
-      Gui.drawRect(
+      RenderUtils.drawRect(
          this.pickerLeft + this.pickerWidth + 4.0F, this.pickerTop + f, this.pickerLeft + this.pickerWidth + 14.0F, this.pickerTop + f + 3.0F, -822083584
       );
-      Gui.drawRect(
+      RenderUtils.drawRect(
          this.pickerLeft + this.pickerWidth + 4.0F,
          this.pickerTop + f + 1.0F,
          this.pickerLeft + this.pickerWidth + 14.0F,
@@ -284,7 +283,7 @@ public class ColorComponent extends SettingControl {
    }
 
    public void drawAlphaSlider(int n, int n2) {
-      Gui.drawRect(
+      RenderUtils.drawRect(
          this.pickerLeft + this.pickerWidth + 18.0F,
          this.pickerTop - 1.0F,
          this.pickerLeft + this.pickerWidth + 28.0F,
@@ -303,20 +302,20 @@ public class ColorComponent extends SettingControl {
             this.setting.changeValue(rGB);
          }
 
-         Gui.drawRect(
+         RenderUtils.drawRect(
             this.pickerLeft + this.pickerWidth + 19.0F, this.pickerTop + i, this.pickerLeft + this.pickerWidth + 27.0F, this.pickerTop + i + 1.0F, rGB
          );
       }
 
       float f = -1.0F + this.pickerHeight * this.alphaPosition;
-      Gui.drawRect(
+      RenderUtils.drawRect(
          this.pickerLeft + this.pickerWidth + 18.0F,
          this.pickerTop + f,
          this.pickerLeft + this.pickerWidth + 28.0F,
          this.pickerTop + f + 3.0F,
          -822083584
       );
-      Gui.drawRect(
+      RenderUtils.drawRect(
          this.pickerLeft + this.pickerWidth + 18.0F,
          this.pickerTop + f + 1.0F,
          this.pickerLeft + this.pickerWidth + 28.0F,
@@ -343,7 +342,7 @@ public class ColorComponent extends SettingControl {
       this.colorSwatch.setBounds(this.x + 160, this.y + 3, 14, 14);
       this.colorSwatch.scrollOffsetY = this.scrollOffsetY;
       this.colorSwatch.render(n, n2, f);
-      Gui.drawRect(this.x + 186, this.y + 16, this.x + this.width - 16, this.y + 17, this.theme.getIntValue2());
+      RenderUtils.drawRect(this.x + 186, this.y + 16, this.x + this.width - 16, this.y + 17, this.theme.getIntValue2());
       float f2 = this.x + 188;
       CheatBreaker.getInstance().getFontManager().playBold18.drawString("#", f2, this.y + 4, this.theme.getTextColor4Value());
       CheatBreaker.getInstance()
@@ -385,7 +384,7 @@ public class ColorComponent extends SettingControl {
             this.saveToRecent();
          }
 
-         Gui.drawRect(this.x + 55, this.y + 24, this.x + 177, this.y + 120, this.theme.getTextColor5Value());
+         RenderUtils.drawRect(this.x + 55, this.y + 24, this.x + 177, this.y + 120, this.theme.getTextColor5Value());
          Tessellator instance = Tessellator.getInstance();
          GlStateManager.disableTexture2D();
          WorldRenderer worldRenderer = instance.getWorldRenderer();
@@ -442,13 +441,13 @@ public class ColorComponent extends SettingControl {
             GlStateManager.popMatrix();
          }
 
-         Gui.drawRect(this.pickerLeft - 51.0F, this.pickerTop + 1.0F, this.pickerLeft - 43.0F, this.pickerTop + 9.0F, -16777216);
-         Gui.drawRect(this.pickerLeft - 50.0F, this.pickerTop + 2.0F, this.pickerLeft - 44.0F, this.pickerTop + 8.0F, this.setting.chroma ? -13369549 : -1);
+         RenderUtils.drawRect(this.pickerLeft - 51.0F, this.pickerTop + 1.0F, this.pickerLeft - 43.0F, this.pickerTop + 9.0F, -16777216);
+         RenderUtils.drawRect(this.pickerLeft - 50.0F, this.pickerTop + 2.0F, this.pickerLeft - 44.0F, this.pickerTop + 8.0F, this.setting.chroma ? -13369549 : -1);
          f2 = this.pickerLeft - 40.0F;
          CheatBreaker.getInstance().getFontManager().playRegular16.drawString("CHROMA", f2, this.pickerTop, this.theme.getTextColor4Value());
          if (this.setting.chroma) {
-            Gui.drawRect(this.pickerLeft - 51.0F, this.pickerTop + 10.0F, this.pickerLeft - 43.0F, this.pickerTop + 18.0F, -16777216);
-            Gui.drawRect(this.pickerLeft - 50.0F, this.pickerTop + 11.0F, this.pickerLeft - 44.0F, this.pickerTop + 17.0F, this.setting.speed ? -13369549 : -1);
+            RenderUtils.drawRect(this.pickerLeft - 51.0F, this.pickerTop + 10.0F, this.pickerLeft - 43.0F, this.pickerTop + 18.0F, -16777216);
+            RenderUtils.drawRect(this.pickerLeft - 50.0F, this.pickerTop + 11.0F, this.pickerLeft - 44.0F, this.pickerTop + 17.0F, this.setting.speed ? -13369549 : -1);
             f2 = this.pickerLeft - 40.0F;
             CheatBreaker.getInstance().getFontManager().playRegular16.drawString("FAST", f2, this.pickerTop + 10.0F, this.theme.getTextColor4Value());
          }
@@ -472,7 +471,7 @@ public class ColorComponent extends SettingControl {
       this.vanillaSwatches = new ArrayList<>();
 
       for (int i = 0; i < 16; i++) {
-         int n = Minecraft.getMinecraft().fontRendererObj.getColorCode()[i];
+         int n = CheatBreaker.getInstance().getChatColor(i);
          this.vanillaSwatches.add(new ColorSwatch(f, n, 1.0F));
       }
    }

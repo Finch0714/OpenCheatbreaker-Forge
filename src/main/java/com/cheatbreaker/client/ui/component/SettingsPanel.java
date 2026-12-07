@@ -4,7 +4,6 @@ import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.mod.AbstractInternalMod;
 import com.cheatbreaker.client.mod.AbstractMod;
 import com.cheatbreaker.client.mod.ModManager;
-import com.cheatbreaker.client.mod.impl.AutoTextMod;
 import com.cheatbreaker.client.mod.setting.ButtonSetting;
 import com.cheatbreaker.client.mod.setting.CrosshairSetting;
 import com.cheatbreaker.client.mod.setting.FormatSetting;
@@ -23,7 +22,6 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.util.ResourceLocation;
 import org.lwjgl.input.Keyboard;
 
@@ -133,7 +131,7 @@ public class SettingsPanel extends Panel {
                      break;
                   case STRING_ARRAY:
                      if (setting instanceof CrosshairSetting) {
-                        list2.add(new CrosshairComponent(f));
+                        this.cheatBreaker.addCrosshairPreview(list2, f);
                      }
 
                      list2.add(new SelectorComponent(setting, f));
@@ -161,9 +159,7 @@ public class SettingsPanel extends Panel {
 
             if (abstractMod.isStaffMod()) {
                list2.add(new KeybindComponent(abstractMod.toggleModKeybind, f));
-               if (abstractMod == this.cheatBreaker.getModManager().xray) {
-                  list2.add(new BlockListComponent(this.cheatBreaker.getModManager().xray.getIntegerList(), "Blocks", f));
-               }
+               this.cheatBreaker.addBlockListSettings(list2, abstractMod, f);
             }
 
             this.visibleModSettings.put(abstractMod, list2);
@@ -268,10 +264,8 @@ public class SettingsPanel extends Panel {
          if (this.resetCog64Png.isMouseOver(n, n2)) {
             ModManager modManager = this.cheatBreaker.getModManager();
             this.mc.getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("gui.button.press"), 1.0F));
-            if (this.abstractMod == this.cheatBreaker.getModManager().autoTextMod) {
-               this.abstractMod.getSettings().removeIf(setting -> setting.getName().toLowerCase().startsWith("hot key"));
-               ((AutoTextMod)this.abstractMod).hotkeySettings.clear();
-               ((AutoTextMod)this.abstractMod).nextHotkeyIndex = 1;
+            if (this.cheatBreaker.isAutoTextMod(this.abstractMod)) {
+               this.cheatBreaker.resetAutoTextHotkeys(true);
                this.cheatBreaker.getUiManager().handleString(modManager.text);
                return;
             }
@@ -302,8 +296,8 @@ public class SettingsPanel extends Panel {
          } catch (NullPointerException e) {
          }
 
-         if (this.addAnother.isMouseOver(n, n2) && this.abstractMod == this.cheatBreaker.getModManager().autoTextMod) {
-            this.cheatBreaker.getModManager().autoTextMod.addHotkey();
+         if (this.addAnother.isMouseOver(n, n2) && this.cheatBreaker.isAutoTextMod(this.abstractMod)) {
+            this.cheatBreaker.addAutoTextHotkey();
             this.mc.getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("gui.button.press"), 1.0F));
             this.cheatBreaker.getUiManager().handleString(this.cheatBreaker.getModManager().text);
          }
@@ -505,7 +499,7 @@ public class SettingsPanel extends Panel {
             this.intValue2 = (int)(this.intValue2 + (modEntry.getHeight() + 0.9));
          }
       } else if (this.showingGlobalSettings && !this.showingThemeSettings) {
-         Gui.drawRect(this.x + 32, this.y + 4, this.x + 33, this.y + Math.max(this.height, this.intValue2) - 4, this.theme2.getPrimaryTextColorValue2());
+         RenderUtils.drawRect(this.x + 32, this.y + 4, this.x + 33, this.y + Math.max(this.height, this.intValue2) - 4, this.theme2.getPrimaryTextColorValue2());
          this.intValue2 = 25;
          this.arrow64Png.setBounds(this.x + 2, this.y + 2, 28, 28);
          this.arrow64Png.scrollOffsetY = this.intValue;
@@ -514,7 +508,7 @@ public class SettingsPanel extends Panel {
             .getFontManager()
             .ubuntuM16
             .drawString("CheatBreaker Settings".toUpperCase(), this.x + 38, this.y + 6, this.theme2.getTextColor4Value());
-         Gui.drawRect(this.x + 38, this.y + 17, this.x + this.width - 6, this.y + 18, this.theme2.getPrimaryTextColorValue2());
+         RenderUtils.drawRect(this.x + 38, this.y + 17, this.x + this.width - 6, this.y + 18, this.theme2.getPrimaryTextColorValue2());
          this.search.setBounds(this.x + this.width - 112, this.y + 3, 100.0F, 12.0F);
          this.search.renderAndTestHover(n, n2, true);
          int n3 = 0;
@@ -529,7 +523,7 @@ public class SettingsPanel extends Panel {
             }
          }
       } else if (!this.showingGlobalSettings && this.showingThemeSettings) {
-         Gui.drawRect(this.x + 32, this.y + 4, this.x + 33, this.y + Math.max(this.height, this.intValue2) - 4, this.theme2.getPrimaryTextColorValue2());
+         RenderUtils.drawRect(this.x + 32, this.y + 4, this.x + 33, this.y + Math.max(this.height, this.intValue2) - 4, this.theme2.getPrimaryTextColorValue2());
          this.intValue2 = 25;
          this.arrow64Png.setBounds(this.x + 2, this.y + 2, 28, 28);
          this.arrow64Png.scrollOffsetY = this.intValue;
@@ -540,7 +534,7 @@ public class SettingsPanel extends Panel {
             .drawString(
                this.theme3.getThemeNameValue().toUpperCase() + " Theme Settings".toUpperCase(), this.x + 38, this.y + 6, this.theme2.getTextColor2Value()
             );
-         Gui.drawRect(this.x + 38, this.y + 17, this.x + this.width - 6, this.y + 18, this.theme2.getPrimaryTextColorValue2());
+         RenderUtils.drawRect(this.x + 38, this.y + 17, this.x + this.width - 6, this.y + 18, this.theme2.getPrimaryTextColorValue2());
          int n3 = 0;
 
          for (SettingComponent settingComponent : this.themeComponents) {
@@ -553,7 +547,7 @@ public class SettingsPanel extends Panel {
             }
          }
       } else if (this.abstractMod != null) {
-         Gui.drawRect(this.x + 32, this.y + 4, this.x + 33, this.y + Math.max(this.height, this.intValue2) - 4, this.theme2.getPrimaryTextColorValue2());
+         RenderUtils.drawRect(this.x + 32, this.y + 4, this.x + 33, this.y + Math.max(this.height, this.intValue2) - 4, this.theme2.getPrimaryTextColorValue2());
          this.intValue2 = 37;
          this.arrow64Png.setBounds(this.x + 2, this.y + 2, 28, 28);
          this.arrow64Png.scrollOffsetY = this.intValue;
@@ -572,7 +566,7 @@ public class SettingsPanel extends Panel {
             .getFontManager()
             .ubuntuM16
             .drawString((this.abstractMod.getName() + " Settings").toUpperCase(), this.x + 38, this.y + 6, this.theme2.getTextColor4Value());
-         Gui.drawRect(this.x + 38, this.y + 17, this.x + this.width - 12, this.y + 18, this.theme2.getPrimaryTextColorValue2());
+         RenderUtils.drawRect(this.x + 38, this.y + 17, this.x + this.width - 12, this.y + 18, this.theme2.getPrimaryTextColorValue2());
          this.infoLineCount = 0;
          if (this.abstractMod.getDescription() != null) {
             this.drawInfoText(this.abstractMod.getDescription());
@@ -593,7 +587,7 @@ public class SettingsPanel extends Panel {
          }
 
          if (this.infoLineCount != 0) {
-            Gui.drawRect(
+            RenderUtils.drawRect(
                this.x + 38,
                this.y + 21 + this.infoLineCount * 9,
                this.x + this.width - 12,
@@ -631,7 +625,7 @@ public class SettingsPanel extends Panel {
          this.search.renderAndTestHover(n, n2, true);
       }
 
-      if (this.abstractMod == this.cheatBreaker.getModManager().autoTextMod) {
+      if (this.cheatBreaker.isAutoTextMod(this.abstractMod)) {
          this.addAnother.scrollOffsetY = this.intValue;
          this.addAnother.setBounds(this.x + this.width - 118, this.y + this.intValue2 + 5, 100, 18);
          this.addAnother.render(n, n2, f);
@@ -758,7 +752,7 @@ public class SettingsPanel extends Panel {
                            if (setting.getName().equalsIgnoreCase("label")) {
                               list2.add(new SettingGroupComponent(setting, this.scale2));
                               if (setting.getValue().equals("Crosshair Preview")) {
-                                 list2.add(new CrosshairComponent(this.scale2));
+                                 this.cheatBreaker.addCrosshairPreview(list2, this.scale2);
                               }
                            }
                         } else {
@@ -774,9 +768,7 @@ public class SettingsPanel extends Panel {
 
             if (abstractMod.isStaffMod()) {
                list2.add(new KeybindComponent(abstractMod.toggleModKeybind, this.scale2));
-               if (abstractMod == this.cheatBreaker.getModManager().xray) {
-                  list2.add(new BlockListComponent(this.cheatBreaker.getModManager().xray.getIntegerList(), "Blocks", this.scale2));
-               }
+               this.cheatBreaker.addBlockListSettings(list2, abstractMod, this.scale2);
             }
 
             this.visibleModSettings.put(abstractMod, list2);

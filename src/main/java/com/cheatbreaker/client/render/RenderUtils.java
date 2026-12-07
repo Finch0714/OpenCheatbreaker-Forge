@@ -1,5 +1,6 @@
 package com.cheatbreaker.client.render;
 
+import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.util.FastTrig;
 import java.awt.Color;
 import net.minecraft.client.Minecraft;
@@ -36,7 +37,7 @@ public class RenderUtils {
          f2 = f4;
       }
 
-      Gui.drawRect(f, f3, f2 + 1.0F, f3 + 1.0F, n);
+      drawRect(f, f3, f2 + 1.0F, f3 + 1.0F, n);
    }
 
    public static void applyColor(int n) {
@@ -62,7 +63,7 @@ public class RenderUtils {
 
    public static void drawRoundedRect(float f, float f2, float f3, float f4, float f5, int n) {
       if (f5 == 0.0F) {
-         Gui.drawRect(f, f2, f3, f4, n);
+         drawRect(f, f2, f3, f4, n);
       } else {
          f5 = Math.min(f5, Math.abs(f4 - f2));
          f5 = Math.min(f5, Math.abs(f3 - f));
@@ -72,7 +73,7 @@ public class RenderUtils {
 
    public static void drawRoundedBorder(float f, float f2, float f3, float f4, float f5, float f6, int n) {
       if (f5 == 0.0F) {
-         Gui.drawInnerBorder(f - f6 / 2.0F, f2 - f6 / 2.0F, f3 + f6 / 2.0F, f4 + f6 / 2.0F, f6, n);
+         drawInnerBorder(f - f6 / 2.0F, f2 - f6 / 2.0F, f3 + f6 / 2.0F, f4 + f6 / 2.0F, f6, n);
       } else {
          f5 = Math.min(f5, Math.abs(f4 - f2));
          f5 = Math.min(f5, Math.abs(f3 - f));
@@ -137,22 +138,48 @@ public class RenderUtils {
       GL11.glScissor(n * scaleFactor, n7 * scaleFactor, n6 * scaleFactor, n5 * scaleFactor);
    }
 
+   public static void drawGradientRect(float f, float f2, float f3, float f4, int n, int n2, float zLevel) {
+      float f5 = (n >> 24 & 0xFF) / 255.0F;
+      float f6 = (n >> 16 & 0xFF) / 255.0F;
+      float f7 = (n >> 8 & 0xFF) / 255.0F;
+      float f8 = (n & 0xFF) / 255.0F;
+      float f9 = (n2 >> 24 & 0xFF) / 255.0F;
+      float f10 = (n2 >> 16 & 0xFF) / 255.0F;
+      float f11 = (n2 >> 8 & 0xFF) / 255.0F;
+      float f12 = (n2 & 0xFF) / 255.0F;
+      GlStateManager.disableTexture2D();
+      GlStateManager.enableBlend();
+      GlStateManager.disableAlpha();
+      GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+      GlStateManager.shadeModel(7425);
+      Tessellator instance = Tessellator.getInstance();
+      WorldRenderer worldRenderer = instance.getWorldRenderer();
+      worldRenderer.begin(7, DefaultVertexFormats.POSITION_COLOR);
+      worldRenderer.pos(f3, f2, zLevel).color(f6, f7, f8, f5).endVertex();
+      worldRenderer.pos(f, f2, zLevel).color(f6, f7, f8, f5).endVertex();
+      worldRenderer.pos(f, f4, zLevel).color(f10, f11, f12, f9).endVertex();
+      worldRenderer.pos(f3, f4, zLevel).color(f10, f11, f12, f9).endVertex();
+      instance.draw();
+      GlStateManager.shadeModel(7424);
+      GlStateManager.disableBlend();
+      GlStateManager.enableAlpha();
+      GlStateManager.enableTexture2D();
+   }
    public static void drawBorderedGradientRect(float f, float f2, float f3, float f4, int n, int n2, int n3) {
       GL11.glScalef(0.5F, 0.5F, 0.5F);
       float f5;
       float f6;
       float f7;
       float f8;
-      Minecraft.getMinecraft()
-         .ingameGUI
-         .drawGradientRect(
-            (float)((f5 = f * 2.0F) + 1.0F),
-            (float)((f6 = f2 * 2.0F) + 1.0F),
-            (float)((f7 = f3 * 2.0F) - 1.0F),
-            (float)((f8 = f4 * 2.0F) - 1.0F),
-            n2,
-            n3
-         );
+      drawGradientRect(
+         (f5 = f * 2.0F) + 1.0F,
+         (f6 = f2 * 2.0F) + 1.0F,
+         (f7 = f3 * 2.0F) - 1.0F,
+         (f8 = f4 * 2.0F) - 1.0F,
+         n2,
+         n3,
+         CheatBreaker.getInstance().getGuiDrawDepth()
+      );
       drawVerticalLine(f5, f6 + 1.0F, f8 - 2.0F, n);
       drawVerticalLine(f7 - 1.0F, f6 + 1.0F, f8 - 2.0F, n);
       drawHorizontalLine(f5 + 2.0F, f7 - 3.0F, f6, n);
@@ -170,7 +197,7 @@ public class RenderUtils {
       float f6;
       float f7;
       float f8;
-      Gui.drawRect((f5 = f * 2.0F) + 1.0F, (f6 = f2 * 2.0F) + 1.0F, (f7 = f3 * 2.0F) - 1.0F, (f8 = f4 * 2.0F) - 1.0F, n2);
+      drawRect((f5 = f * 2.0F) + 1.0F, (f6 = f2 * 2.0F) + 1.0F, (f7 = f3 * 2.0F) - 1.0F, (f8 = f4 * 2.0F) - 1.0F, n2);
       drawVerticalLine(f5, f6 + 1.0F, f8 - 2.0F, n);
       drawVerticalLine(f7 - 1.0F, f6 + 1.0F, f8 - 2.0F, n);
       drawHorizontalLine(f5 + 2.0F, f7 - 3.0F, f6, n);
@@ -317,6 +344,69 @@ public class RenderUtils {
       GlStateManager.disableBlend();
    }
 
+   public static void drawRect(int left, int top, int right, int bottom, int color) {
+      Gui.drawRect(left, top, right, bottom, color);
+   }
+
+   public static void drawRect(float f, float f2, float f3, float f4, int n) {
+      if (f < f3) {
+         float f5 = f;
+         f = f3;
+         f3 = f5;
+      }
+
+      if (f2 < f4) {
+         float f5 = f2;
+         f2 = f4;
+         f4 = f5;
+      }
+
+      float f5 = (n >> 24 & 0xFF) / 255.0F;
+      float f6 = (n >> 16 & 0xFF) / 255.0F;
+      float f7 = (n >> 8 & 0xFF) / 255.0F;
+      float f8 = (n & 0xFF) / 255.0F;
+      Tessellator instance = Tessellator.getInstance();
+      WorldRenderer worldRenderer = instance.getWorldRenderer();
+      GlStateManager.disableCull();
+      GlStateManager.enableBlend();
+      GlStateManager.disableTexture2D();
+      GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+      GlStateManager.shadeModel(7425);
+      worldRenderer.begin(7, DefaultVertexFormats.POSITION_COLOR);
+      worldRenderer.pos(f, f4, 0.0).color(f6, f7, f8, f5).endVertex();
+      worldRenderer.pos(f3, f4, 0.0).color(f6, f7, f8, f5).endVertex();
+      worldRenderer.pos(f3, f2, 0.0).color(f6, f7, f8, f5).endVertex();
+      worldRenderer.pos(f, f2, 0.0).color(f6, f7, f8, f5).endVertex();
+      instance.draw();
+      GlStateManager.enableTexture2D();
+      GlStateManager.disableBlend();
+      GlStateManager.enableCull();
+      GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+   }
+
+   public static void drawRectWithOuterBorder(float f, float f2, float f3, float f4, float f5, int n, int n2) {
+      drawRect(f, f2, f3, f4, n2);
+      drawRect(f - f5, f2 - f5, f, f4 + f5, n);
+      drawRect(f3, f2 - f5, f3 + f5, f4 + f5, n);
+      drawRect(f, f2 - f5, f3, f2, n);
+      drawRect(f, f4, f3, f4 + f5, n);
+   }
+
+   public static void drawInnerBorder(float f, float f2, float f3, float f4, float f5, int n) {
+      drawRect(f, f2 + f5, f + f5, f4 - f5, n);
+      drawRect(f3 - f5, f2 + f5, f3, f4 - f5, n);
+      drawRect(f, f2, f3, f2 + f5, n);
+      drawRect(f, f4 - f5, f3, f4, n);
+   }
+
+   public static void drawRectWithInnerBorder(float f, float f2, float f3, float f4, float f5, int n, int n2) {
+      drawRect(f + f5, f2 + f5, f3 - f5, f4 - f5, n2);
+      drawRect(f, f2 + f5, f + f5, f4 - f5, n);
+      drawRect(f3 - f5, f2 + f5, f3, f4 - f5, n);
+      drawRect(f, f2, f3, f2 + f5, n);
+      drawRect(f, f4 - f5, f3, f4, n);
+   }
+
    public static void drawRectSized(float f, float f2, float f3, float f4, int n) {
       beginColorDraw(n);
       float f5 = f + f3;
@@ -381,7 +471,7 @@ public class RenderUtils {
          f3 = f4;
       }
 
-      Gui.drawRect(f, f2 + 1.0F, f + 1.0F, f3, n);
+      drawRect(f, f2 + 1.0F, f + 1.0F, f3, n);
    }
 
    public static void drawSquareTextureViaRenderEngine(ResourceLocation resourceLocation, float f, float f2, float f3) {
@@ -433,7 +523,7 @@ public class RenderUtils {
 
    public static void drawRectWithShadow(float f, float f2, float f3, float f4, int n, boolean flag) {
       if (flag) {
-         Gui.drawRect(
+         drawRect(
             f + 1.0F,
             f2 + 1.0F,
             f3 + 1.0F,
@@ -442,7 +532,7 @@ public class RenderUtils {
          );
       }
 
-      Gui.drawRect(f, f2, f3, f4, n);
+      drawRect(f, f2, f3, f4, n);
    }
 
    public static void drawProgressRing(double d, double d2, double d3, double d4, double d5, int n, double d6) {

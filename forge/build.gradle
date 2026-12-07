@@ -1,0 +1,148 @@
+buildscript {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net/' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:2.1-SNAPSHOT'
+    }
+}
+
+apply plugin: 'net.minecraftforge.gradle.forge'
+
+group = 'com.cheatbreaker'
+version = '1.8.9'
+archivesBaseName = 'OpenCheatBreaker-Forge'
+sourceCompatibility = '1.8'
+targetCompatibility = '1.8'
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+}
+
+minecraft {
+    version = '1.8.9-11.15.1.2318-1.8.9'
+    mappings = 'stable_20'
+    runDir = 'run'
+    makeObfSourceJar = false
+}
+
+// Compile the original UI against Forge's Minecraft classes. Include the client
+// runtime adapters from this project and only the shared sources listed here.
+jar {
+    manifest {
+        attributes(
+            'FMLCorePlugin': 'com.cheatbreaker.forge.animation.AnimationLoadingPlugin',
+            'FMLCorePluginContainsFMLMod': 'true'
+        )
+    }
+}
+
+runClient {
+    jvmArgs '-Dfml.coreMods.load=com.cheatbreaker.forge.animation.AnimationLoadingPlugin'
+}
+
+def sharedClientSources = [
+    'chat': ['ChatLogger'],
+    'config': [
+        'ConfigFileManager', 'ConfigManager', 'Profile'
+    ],
+    'event': [
+        'AxisAlignedBBDoubleEvent', 'BlockEvent', 'CancellableEvent', 'ClientTickEvent', 'CustomEvent', 'DoubleEvent2',
+        'EntityDoubleEvent', 'EntityDoubleFloatEvent', 'EntityEntityPlayerEvent', 'EntityLivingBaseFloatEvent1', 'EntityLivingBaseFloatEvent2', 'EntityLivingBaseRendererLivingEntityDoubleFloatIntEvent',
+        'EntityTNTPrimedRenderTNTPrimedDoubleFloatEvent', 'FloatEvent1', 'FloatEvent3', 'FloatEvent8', 'FloatEvent9', 'EntityPlayerEvent', 'Event', 'EventBus', 'IntEvent1', 'IntEvent4', 'IntEvent6', 'IResourcePackEvent', 'S06PacketUpdateHealthEvent',
+        'ListScaledResolutionEvent', 'ScaledResolutionEvent1', 'ScaledResolutionEvent3', 'ScaledResolutionEvent7', 'ScaledResolutionEvent8', 'ScaledResolutionIntEvent', 'ScaledResolutionStringFloatIntEvent', 'PacketEvent', 'SimpleEvent1',
+        'SimpleEvent2', 'SimpleEvent3', 'SimpleEvent13', 'SimpleEvent14', 'SimpleEvent15', 'SimpleEvent17', 'SimpleEvent19', 'SimpleEvent21', 'SimpleEvent26', 'SimpleEvent29',
+        'SimpleEvent33', 'SimpleEvent38', 'SimpleEvent42', 'SimpleEvent43', 'SimpleEvent44', 'SimpleEvent48', 'WorldClientEvent'
+    ],
+    'font': [
+        'AbstractFontRenderer', 'CustomFontRenderer', 'FontManager', 'Glyph'
+    ],
+    'manager': [
+        'AbstractManager', 'UiManager'
+    ],
+    'mod': [
+        'AbstractBackgroundHudMod', 'AbstractCombatValueHudMod', 'AbstractHudMod', 'AbstractIconHudMod', 'AbstractInternalMod', 'AbstractMod',
+        'AbstractNamedMod', 'AbstractValueHudMod', 'BackgroundSizeLimits', 'HudAlignment',
+        'HudDisplayType', 'ModCategory', 'ModForceState', 'ValueRange'
+    ],
+    'mod/impl': [
+        'AnimationSettings', 'ArmorStatusDamageComparable', 'ArmorStatusEntry', 'ArmorStatusMod', 'BlockOverlayMod', 'BossBarMod', 'ClockMod',
+        'CooldownEntry', 'CooldownsMod', 'CoordinatesMod', 'CPSMod', 'CrosshairMod', 'DateFormatPreset', 'DateMod', 'DemoTimerMod', 'DirectionHUDMod', 'FoodInfo', 'FoodValue', 'FOVChangerMod', 'FPSMod',
+        'HitboxesMod', 'HitColorMod', 'HurtCamMod', 'KeyStrokeKey',
+        'KeyStrokesMod', 'MemoryUsageMod', 'PackDisplayMod', 'ParticlesMod', 'PingMod', 'PlaytimeDisplayType', 'PlaytimeMod',
+        'PotionCounterFormat', 'PotionCounterMod', 'PotionEffectsMod', 'ReachDisplayMod', 'SaturationMod', 'ScoreboardMod', 'ServerAddressMod', 'SPSMod', 'TitlesMod', 'TNTTimerMod', 'WindowSizeMod', 'ZansMinimapMod'
+    ],
+    'mod/setting': [
+        'ButtonSetting', 'CrosshairSetting', 'FormatSetting', 'Setting', 'SettingGroup', 'SettingType',
+        'SettingsLevel'
+    ],
+    'render': [
+        'RenderUtils'
+    ],
+    'theme': [
+        'DefaultDarkTheme', 'DefaultLightTheme', 'Theme'
+    ],
+    'ui': [
+        'AnchorPoint', 'AnchorPointUtils', 'GuiUtils', 'ScreenCorner', 'ScreenEdge'
+    ],
+    'ui/component': [
+        'BooleanComponent', 'Button', 'ButtonComponent', 'ColorComponent', 'ColorSwatch', 'IconComponent',
+        'KeybindComponent', 'ListComponent', 'ModEntry', 'ModListItem', 'ModListPanel', 'Panel',
+        'ProfileComponent', 'ProfilesPanel', 'SelectorComponent', 'SettingComponent', 'SettingControl',
+        'SettingGroupComponent', 'SettingsNavigationItem', 'SettingsPanel', 'SliderComponent', 'TextField',
+        'TextSettingComponent', 'ThemeEntryComponent', 'ThemeManagerPanel', 'ThemeNameComponent', 'UIElement'
+    ],
+    'ui/screen': [
+        'DragHandle', 'HudEditorState', 'HudPlacement', 'ModSettingsScreen', 'ModsScreen',
+        'ProfileNameScreen', 'StringSettingEditScreen', 'ThemeNameScreen'
+    ],
+    'util': [
+        'ClientVersion', 'DeveloperFlags', 'DirectoryHelper', 'MinecraftHelper', 'NetworkUtils', 'ReflectionUtils', 'Translations', 'FastTrig', 'FileOpener', 'JoinedCharSequence', 'LineSink',
+        'LogLevel', 'Logging', 'PackNameUtils', 'SneakyThrow', 'TextBuffer', 'TextUtils', 'TextWrapper'
+    ],
+]
+
+// ForgeGradle 2.1 copies source roots before compilation. Stage only the shared
+// files so the copy task never sees the standalone adapters or Minecraft sources.
+def sharedClientSourceDir = file("$buildDir/generated/sources/sharedClient")
+task stageSharedClientSources(type: Sync) {
+    from('../src/main/java') {
+        sharedClientSources.each { folder, classes ->
+            classes.each { name -> include "com/cheatbreaker/client/${folder}/${name}.java" }
+        }
+    }
+    from('../src/main/java') {
+        include 'com/cheatbreaker/client/minimap/*.java'
+        exclude 'com/cheatbreaker/client/minimap/MinimapPlatform.java'
+    }
+    into sharedClientSourceDir
+}
+
+sourceSets.main.java.srcDir sharedClientSourceDir
+tasks.withType(net.minecraftforge.gradle.user.TaskSourceCopy).all {
+    dependsOn stageSharedClientSources
+}
+
+processResources {
+    from(zipTree(file('../libs/baseAssets-master.jar'))) {
+        include 'assets/minecraft/voxelmap/images/**'
+        include 'assets/minecraft/voxelmap/lang/i18n.txt'
+        include 'assets/minecraft/shaders/post/animblur.json'
+        include 'assets/minecraft/shaders/program/animblur.json'
+        include 'assets/minecraft/shaders/program/animblur.fsh'
+    }
+    from(zipTree(file('../libs/baseAssets-master.jar')).matching {
+        include 'assets/minecraft/voxelmap/lang/*.lang'
+    }) {
+        eachFile { details -> details.path = "assets/opencheatbreaker/lang/${details.name}" }
+        includeEmptyDirs = false
+    }
+    from(zipTree(file('../libs/cbAssets-master.jar'))) {
+        include 'assets/minecraft/client/**'
+    }
+    from('../src/main/resources') {
+        include 'assets/minecraft/client/**'
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}

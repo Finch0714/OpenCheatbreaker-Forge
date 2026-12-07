@@ -22,9 +22,16 @@ import com.cheatbreaker.client.font.FontManager;
 import com.cheatbreaker.client.friends.FriendsManager;
 import com.cheatbreaker.client.manager.BlockedServersManager;
 import com.cheatbreaker.client.manager.UiManager;
+import com.cheatbreaker.client.mod.AbstractMod;
 import com.cheatbreaker.client.mod.KeybindSettings;
 import com.cheatbreaker.client.mod.ModManager;
+import com.cheatbreaker.client.mod.impl.AutoTextMod;
 import com.cheatbreaker.client.mod.impl.ClickRateLimiter;
+import com.cheatbreaker.client.mod.impl.DirectionHUDMod;
+import com.cheatbreaker.client.mod.impl.FPSMod;
+import com.cheatbreaker.client.mod.impl.TeamMember;
+import com.cheatbreaker.client.minimap.Waypoint;
+import com.cheatbreaker.client.mod.setting.Setting;
 import com.cheatbreaker.client.network.ClientNetHandler;
 import com.cheatbreaker.client.network.PlayerDataManager;
 import com.cheatbreaker.client.network.ServerTransferHandler;
@@ -32,24 +39,39 @@ import com.cheatbreaker.client.network.TimedEntry;
 import com.cheatbreaker.client.network.WebsocketController;
 import com.cheatbreaker.client.network.WebsocketNetHandler;
 import com.cheatbreaker.client.radio.RadioManager;
+import com.cheatbreaker.client.radio.Station;
 import com.cheatbreaker.client.theme.Theme;
 import com.cheatbreaker.client.title.TitleManager;
+import com.cheatbreaker.client.ui.component.BlockListComponent;
+import com.cheatbreaker.client.ui.component.CrosshairComponent;
+import com.cheatbreaker.client.ui.component.SettingComponent;
+import com.cheatbreaker.client.ui.screen.CosmeticsScreen;
 import com.cheatbreaker.client.ui.screen.FriendsScreen;
+import com.cheatbreaker.client.ui.screen.ModsScreen;
 import com.cheatbreaker.client.ui.screen.PlayerViewer;
 import com.cheatbreaker.client.ui.screen.ServiceStatus;
 import com.cheatbreaker.client.util.DeveloperFlags;
 import com.cheatbreaker.client.util.Logging;
 import com.cheatbreaker.client.util.TamperCheck;
 import com.cheatbreaker.client.worldborder.WorldBorderManager;
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
+import java.util.UUID;
 import javax.sound.sampled.AudioFormat;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ViewFrustum;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.FrameTimer;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.ScaledResolution;
+import net.minecraft.client.settings.KeyBinding;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Session;
 import org.apache.logging.log4j.LogManager;
@@ -331,6 +353,176 @@ public class CheatBreaker {
       return this.configFileManager;
    }
 
+   private void loadAppProperties() {
+      try {
+         ResourceLocation resourceLocation = new ResourceLocation("client/properties/app.properties");
+         InputStream inputStream = this.mc.getResourceManager().getResource(resourceLocation).getInputStream();
+         if (inputStream == null) {
+            return;
+         }
+
+         Properties properties = new Properties();
+         properties.load(inputStream);
+         inputStream.close();
+         this.setCommitId(properties.getProperty("git.commit.id.abbrev"));
+         this.setGitCommit(properties.getProperty("git.commit.id"));
+         this.setBranch(properties.getProperty("git.branch"));
+         this.setClientVersion(properties.getProperty("client.version"));
+         this.setClientBuildType(properties.getProperty("client.build.type"));
+      } catch (IOException e) {
+         Logging.debug("Failed to load client properties.");
+      }
+   }
+
+   public int getChatColor(int index) {
+      return this.mc.fontRendererObj.getColorCode()[index];
+   }
+
+   public void addBlockListSettings(List<SettingComponent> components, AbstractMod mod, float scale) {
+      if (mod == this.modManager.xray) {
+         components.add(new BlockListComponent(this.getConfigurableBlocks(), "Blocks", scale));
+      }
+   }
+
+   public void addCrosshairPreview(List<SettingComponent> components, float scale) {
+      components.add(new CrosshairComponent(scale));
+   }
+
+   public List<Setting> getAutoTextHotkeySettings() {
+      return this.modManager.autoTextMod.hotkeySettings;
+   }
+
+   public void setActiveAutoTextHotkey(String name) {
+      this.modManager.autoTextMod.setActiveHotkey(name);
+   }
+
+   public void notifySettingsChanged(String message) {
+      this.modManager.notificationsMod.handleString("info", message, 5000L);
+   }
+
+   public boolean isCustomNameSetting(Setting setting) {
+      return setting == this.modManager.nickHiderMod.customNameString;
+   }
+
+   public boolean hasCosmeticsScreen() {
+      return true;
+   }
+
+   public void openCosmeticsScreen() {
+      this.mc.displayGuiScreen(new CosmeticsScreen());
+   }
+
+   public boolean isNotificationsMod(Object mod) {
+      return mod == this.modManager.notificationsMod;
+   }
+
+   public boolean isProfileKeyBinding(KeyBinding binding) {
+      return binding.flag3;
+   }
+
+   public void setKeyBindingModifiers(KeyBinding binding, boolean shift, boolean ctrl, boolean alt) {
+      binding.flag7 = shift;
+      binding.flag5 = ctrl;
+      binding.flag = alt;
+   }
+
+   public InputStream openDefaultResource(ResourceLocation resource) throws IOException {
+      return this.mc.getMcDefaultResourcePack().getResourceStream(resource);
+   }
+
+   public String lastColorCode(String text) {
+      return EnumChatFormatting.formatText(text);
+   }
+
+   public float getGuiDrawDepth() {
+      return net.minecraft.client.gui.Gui.zLevel;
+   }
+
+   public void initModsScreen(ModsScreen screen) {
+      screen.run2();
+   }
+
+   public void drawModsScreen(GuiScreen screen) {
+      screen.run();
+   }
+
+   public void closeModsScreen() {
+      this.mc.entityRenderer.run();
+   }
+
+   public boolean isFriendsScreenOpen() {
+      return this.mc.currentScreen instanceof FriendsScreen;
+   }
+
+   public boolean isEditingAutoTextHotkey() {
+      return !this.modManager.autoTextMod.getActiveHotkey().isEmpty();
+   }
+
+   public boolean isAutoTextMod(AbstractMod mod) {
+      return mod == this.modManager.autoTextMod;
+   }
+
+   public void resetAutoTextHotkeys(boolean ignoreCase) {
+      AutoTextMod autoText = this.modManager.autoTextMod;
+      autoText.getSettings().removeIf(setting -> ignoreCase
+         ? setting.getName().toLowerCase().startsWith("hot key")
+         : setting.getName().startsWith("Hot key"));
+      autoText.hotkeySettings.clear();
+      autoText.nextHotkeyIndex = 1;
+   }
+
+   public void addAutoTextHotkey() {
+      this.modManager.autoTextMod.addHotkey();
+   }
+
+   public AbstractMod getBlockListMod() {
+      return this.modManager.xray;
+   }
+
+   public List<Integer> getConfigurableBlocks() {
+      return this.modManager.xray.getIntegerList();
+   }
+
+   public void loadFavoriteStations(String names) {
+      for (String name : names.split(",")) {
+         for (Station station : this.getRadioManager().getStationList()) {
+            if (station.getName().equalsIgnoreCase(name)) {
+               station.setFavorite(true);
+            }
+         }
+      }
+   }
+
+   public String saveFavoriteStations() {
+      java.util.StringJoiner names = new java.util.StringJoiner(",");
+      for (Station station : this.getRadioManager().getStationList()) {
+         if (station.isFavorite()) {
+            names.add(station.getName());
+         }
+      }
+      return names.toString();
+   }
+
+   public boolean requiresWorldRendererReload(Setting setting) {
+      return setting == this.modManager.packTweaksMod.placedStringColor;
+   }
+
+   public List<UUID> getAutoMutedPlayers() {
+      return this.getNetHandler().getAutoMutedPlayers();
+   }
+
+   public boolean isFlyBoostSetting(Setting setting) {
+      return setting == this.modManager.toggleSprintMod.flyBoostString;
+   }
+
+   public void tickLegacyStream() {
+      this.mc.stream.run11();
+   }
+
+   public boolean migrateStandaloneConfig() {
+      return true;
+   }
+
    public static CheatBreaker getInstance() {
       return instance;
    }
@@ -357,6 +549,37 @@ public class CheatBreaker {
 
    public Logger getLogger() {
       return this.logger;
+   }
+
+   public int getMinimumFps() {
+      FrameTimer timer = this.getMc().getFrameTimer();
+      return FPSMod.calculateMinimumFps(
+         Minecraft.getDebugFPS(), timer.getFrames(), timer.getIndex(), timer.getLastIndex());
+   }
+
+   public ViewFrustum getViewFrustum() {
+      return this.getMc().renderGlobal == null ? null : this.getMc().renderGlobal.viewFrustum;
+   }
+
+   public void renderCompassMarkers(DirectionHUDMod compass, EntityPlayer player, float x, float y, float yaw) {
+      for (Waypoint waypoint : this.getModManager().zansMinimapMod.getVoxelMap().getWaypointManager().getWaypoints()) {
+         if (waypoint.isActive()) {
+            compass.renderWaypointMarker(player, waypoint.getX(), waypoint.getZ(), waypoint.getRgbColor(), x, y, yaw);
+         }
+      }
+
+      for (TeamMember member : this.getModManager().teamManager.getTeamMemberList()) {
+         EntityPlayer teammate = this.getMc().theWorld.getPlayerEntityByUUID(UUID.fromString(member.getPlayerId()));
+         if (teammate == null) {
+            compass.handleEntityPlayer(player, member.getVec3().xCoord, member.getVec3().zCoord, member.getColor().getRGB(), x, yaw);
+         } else if (teammate != player) {
+            compass.handleEntityPlayer(player, teammate.posX, teammate.posZ, member.getColor().getRGB(), x, yaw);
+         }
+      }
+   }
+
+   public int getDurabilityColor(int value) {
+      return net.optifine.Config.isCustomColors() ? net.optifine.CustomColors.getDurabilityColor(value) : -1;
    }
 
    public long getStartTime() {
@@ -440,7 +663,7 @@ public class CheatBreaker {
       this.eventBus = new EventBus();
       this.mc.stream.handleString2("Properties");
       this.fontManager = new FontManager();
-      this.fontManager.loadAppProperties();
+      this.loadAppProperties();
       this.debug = DeveloperFlags.showInternalMods;
       this.mc.stream.handleString2("Audio");
       this.audioManager = new AudioManager();

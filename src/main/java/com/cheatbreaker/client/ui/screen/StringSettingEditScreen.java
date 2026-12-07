@@ -36,10 +36,7 @@ public class StringSettingEditScreen extends GuiScreen {
          case 28:
             this.setting.changeValue(this.guiTextField.getText());
             this.mc.displayGuiScreen(this.guiScreen);
-            CheatBreaker.getInstance()
-               .getModManager()
-               .notificationsMod
-               .handleString("info", EnumChatFormatting.GREEN + "Updated custom string value successfully.", 5000L);
+            CheatBreaker.getInstance().notifySettingsChanged(EnumChatFormatting.GREEN + "Updated custom string value successfully.");
             ModsScreen.modsScreen.settingsPanel.abstractMod = modManager.findAbstractMod(modManager.text);
             ModsScreen.modsScreen.settingsPanel.intValue = modManager.intValue2;
             ModsScreen.modsScreen.settingsPanel.panel = ModsScreen.modsScreen.modListPanel;
@@ -77,10 +74,10 @@ public class StringSettingEditScreen extends GuiScreen {
          this.guiTextField.setFocused(true);
       }
 
-      if (this.setting == CheatBreaker.getInstance().getModManager().nickHiderMod.customNameString) {
+      if (CheatBreaker.getInstance().isCustomNameSetting(this.setting)) {
          this.guiTextField.setMaxStringLength(15);
       } else {
-         this.guiTextField.setMaxStringLength(64);
+         this.guiTextField.setMaxStringLength(256);
       }
    }
 

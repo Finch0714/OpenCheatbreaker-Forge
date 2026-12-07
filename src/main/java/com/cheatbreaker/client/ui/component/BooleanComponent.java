@@ -1,11 +1,11 @@
 package com.cheatbreaker.client.ui.component;
 
+import com.cheatbreaker.client.render.RenderUtils;
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.mod.setting.Setting;
 import com.cheatbreaker.client.ui.screen.ModsScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.util.ResourceLocation;
 
 public class BooleanComponent extends SettingControl {
@@ -83,8 +83,8 @@ public class BooleanComponent extends SettingControl {
             this.floatValue = Math.min(this.floatValue + animationStep, 50.0F);
          }
 
-         Gui.drawRect(this.x + this.width - 130, this.y + 2, this.x + this.width - 72, this.y + 12, this.theme.getMenuBackgroundColorValue());
-         Gui.drawRect(this.x + this.width - 22, this.y + 2, this.x + this.width + 4, this.y + 12, this.theme.getMenuBackgroundColorValue());
+         RenderUtils.drawRect(this.x + this.width - 130, this.y + 2, this.x + this.width - 72, this.y + 12, this.theme.getMenuBackgroundColorValue());
+         RenderUtils.drawRect(this.x + this.width - 22, this.y + 2, this.x + this.width + 4, this.y + 12, this.theme.getMenuBackgroundColorValue());
       }
 
       this.leftPng.setBounds(this.x + this.width - 84, this.y + 1, 20, 10);

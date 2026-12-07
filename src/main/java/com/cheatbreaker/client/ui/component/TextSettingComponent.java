@@ -1,12 +1,12 @@
 package com.cheatbreaker.client.ui.component;
 
+import com.cheatbreaker.client.render.RenderUtils;
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.mod.setting.Setting;
 import com.cheatbreaker.client.ui.screen.ModsScreen;
 import com.cheatbreaker.client.ui.screen.StringSettingEditScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.util.ResourceLocation;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
@@ -32,9 +32,9 @@ public class TextSettingComponent extends SettingComponent {
    public void render(int n, int n2, float f) {
       if (this.listening && this.hotkeyEntry && Keyboard.getEventKeyState()) {
          Minecraft.getMinecraft().getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("gui.button.press"), 1.0F));
-         CheatBreaker.getInstance().getModManager().autoTextMod.setActiveHotkey(this.setting.getName());
+         CheatBreaker.getInstance().setActiveAutoTextHotkey(this.setting.getName());
 
-         for (Setting setting : CheatBreaker.getInstance().getModManager().autoTextMod.hotkeySettings) {
+         for (Setting setting : CheatBreaker.getInstance().getAutoTextHotkeySettings()) {
             if (Keyboard.getEventKey() == setting.getKeyCode() || CheatBreaker.getInstance().getModManager().checkSetting(this.setting, Keyboard.getEventKey())) {
                this.clearHotkey();
                break;
@@ -50,18 +50,18 @@ public class TextSettingComponent extends SettingComponent {
             this.setting.enableKeyCode(Keyboard.getEventKey());
             this.button.label = Keyboard.getKeyName(this.setting.getKeyCode()).toUpperCase();
             this.listening = false;
-            CheatBreaker.getInstance().getModManager().autoTextMod.setActiveHotkey("");
+            CheatBreaker.getInstance().setActiveAutoTextHotkey("");
          }
       }
 
       if (this.listening && this.hotkeyEntry && Mouse.getEventButton() != 0 && Mouse.getEventButtonState()) {
          Minecraft.getMinecraft().getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("gui.button.press"), 1.0F));
-         CheatBreaker.getInstance().getModManager().autoTextMod.setActiveHotkey(this.setting.getName());
+         CheatBreaker.getInstance().setActiveAutoTextHotkey(this.setting.getName());
 
-         for (Setting setting : CheatBreaker.getInstance().getModManager().autoTextMod.hotkeySettings) {
+         for (Setting setting : CheatBreaker.getInstance().getAutoTextHotkeySettings()) {
             if (Mouse.getEventButton() == setting.getKeyCode() || CheatBreaker.getInstance().getModManager().checkSetting(this.setting, Mouse.getEventButton())) {
                this.button.label = "NONE";
-               CheatBreaker.getInstance().getModManager().autoTextMod.setActiveHotkey("");
+               CheatBreaker.getInstance().setActiveAutoTextHotkey("");
                this.setting.setMouseBind(false);
                this.setting.enableKeyCode(0);
                this.listening = false;
@@ -78,7 +78,7 @@ public class TextSettingComponent extends SettingComponent {
             this.setting.setMouseBind(true);
             this.button.label = ("Button " + (this.setting.getKeyCode() + 1)).toUpperCase();
             this.listening = false;
-            CheatBreaker.getInstance().getModManager().autoTextMod.setActiveHotkey("");
+            CheatBreaker.getInstance().setActiveAutoTextHotkey("");
          }
       }
 
@@ -92,7 +92,7 @@ public class TextSettingComponent extends SettingComponent {
          .getFontManager()
          .ubuntuM16
          .drawString(this.setting.getName().toUpperCase(), this.x + 10, this.y + 4, this.theme.getTextColor2Value());
-      Gui.drawRect(
+      RenderUtils.drawRect(
          this.x + (this.hotkeyEntry ? 65 : 148),
          this.y + 16,
          this.x + this.width - (this.hotkeyEntry ? 120 : 16),
@@ -139,11 +139,11 @@ public class TextSettingComponent extends SettingComponent {
    public void mouseClicked(int n, int n2, int n3) {
       if (!this.isHidden(this.setting)) {
          if (this.button.isMouseOver(n, n2) && this.hotkeyEntry) {
-            if (!CheatBreaker.getInstance().getModManager().autoTextMod.getActiveHotkey().equals("")) {
+            if (CheatBreaker.getInstance().isEditingAutoTextHotkey()) {
                return;
             }
 
-            CheatBreaker.getInstance().getModManager().autoTextMod.setActiveHotkey(this.setting.getName());
+            CheatBreaker.getInstance().setActiveAutoTextHotkey(this.setting.getName());
             Minecraft.getMinecraft().getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("gui.button.press"), 1.0F));
             this.listening = true;
             this.button.label = "<PRESS ANY KEY>";
@@ -181,7 +181,7 @@ public class TextSettingComponent extends SettingComponent {
    }
 
    public void clearHotkey() {
-      CheatBreaker.getInstance().getModManager().autoTextMod.setActiveHotkey("");
+      CheatBreaker.getInstance().setActiveAutoTextHotkey("");
       this.button.label = "NONE";
       this.setting.setMouseBind(false);
       this.setting.enableKeyCode(0);

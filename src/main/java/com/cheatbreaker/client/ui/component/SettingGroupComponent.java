@@ -6,7 +6,6 @@ import com.cheatbreaker.client.render.RenderUtils;
 import com.cheatbreaker.client.ui.screen.ModsScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.ResourceLocation;
 
@@ -63,7 +62,7 @@ public class SettingGroupComponent extends SettingComponent {
       RenderUtils.drawSquareTextureViaRenderEngine(booleanValue ? this.downPng : this.rightPng, 2.5F, this.x + 3, this.y + 4.0F);
       CheatBreaker.getInstance().getFontManager().ubuntuM16.drawString(this.setting.getName().toUpperCase(), this.x + 10, this.y + 2, n3);
       if (this.setting.getBooleanValue()) {
-         Gui.drawRect(this.x + 2, this.y + this.height - 1, this.x + this.width / 2 - 12, this.y + this.height, this.theme.getTextColor3Value2());
+         RenderUtils.drawRect(this.x + 2, this.y + this.height - 1, this.x + this.width / 2 - 12, this.y + this.height, this.theme.getTextColor3Value2());
       }
    }
 

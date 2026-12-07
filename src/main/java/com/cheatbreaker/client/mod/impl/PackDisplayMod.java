@@ -8,11 +8,13 @@ import com.cheatbreaker.client.mod.setting.SettingsLevel;
 import com.cheatbreaker.client.util.PackNameUtils;
 import java.io.IOException;
 import java.util.regex.Pattern;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.resources.IResourcePack;
+import net.minecraft.util.ResourceLocation;
 
 public class PackDisplayMod extends AbstractIconHudMod {
+   private static final ResourceLocation PACK_ICON = new ResourceLocation("opencheatbreaker", "dynamic/pack-display");
+   private DynamicTexture iconTexture;
    public Setting packOrder;
    public Setting rotationOrder;
    public Setting stripColorFormatting;
@@ -31,13 +33,30 @@ public class PackDisplayMod extends AbstractIconHudMod {
    }
 
    public void updateIcon(IResourcePack resourcePack) {
-      try {
-         this.setResourceLocation2(
-            Minecraft.getMinecraft().getTextureManager().getDynamicTextureLocation("texturepackicon", new DynamicTexture(resourcePack.getPackImage()))
-         );
-      } catch (IOException e) {
-         e.printStackTrace();
+      this.releaseIcon();
+      if (resourcePack != null && this.isEnabled()) {
+         try {
+            this.iconTexture = new DynamicTexture(resourcePack.getPackImage());
+            this.mc.getTextureManager().loadTexture(PACK_ICON, this.iconTexture);
+            this.setResourceLocation2(PACK_ICON);
+         } catch (IOException e) {
+            this.cheatBreaker.getLogger().warn("Could not load resource pack icon", e);
+         }
       }
+   }
+
+   private void releaseIcon() {
+      if (this.iconTexture != null) {
+         this.iconTexture.deleteGlTexture();
+         this.iconTexture = null;
+         this.setResourceLocation2(null);
+      }
+   }
+
+   @Override
+   public void onDisable() {
+      super.onDisable();
+      this.releaseIcon();
    }
 
    public void onIResourcePackEvent(IResourcePackEvent resourcePackEvent) {
@@ -89,7 +108,7 @@ public class PackDisplayMod extends AbstractIconHudMod {
       this.packOrder = new Setting(this, "Pack Order")
          .changeValue("Bottom")
          .setStringValues("Bottom", "Top", "Rotate")
-         .setCondition(() -> PackNameUtils.getActivePackNames().split(",").length != 1)
+         .setCondition(() -> PackNameUtils.getActiveResourcePacks().length > 1)
          .setOnUpdate(obj -> {
             this.updateIcon(PackNameUtils.getResourcePack(this.getPackIndex()));
             this.updateDisplayName();
@@ -98,7 +117,7 @@ public class PackDisplayMod extends AbstractIconHudMod {
       this.rotationOrder = new Setting(this, "Rotation Order")
          .changeValue("Top-Bottom")
          .setStringValues("Top-Bottom", "Bottom-Top", "Randomized")
-         .setCondition(() -> this.packOrder.getValue().equals("Rotate") && PackNameUtils.getActivePackNames().split(",").length != 1)
+         .setCondition(() -> this.packOrder.getValue().equals("Rotate") && PackNameUtils.getActiveResourcePacks().length > 1)
          .setOnUpdate(obj -> {
             this.updateIcon(PackNameUtils.getResourcePack(this.getPackIndex()));
             this.updateDisplayName();
@@ -108,7 +127,7 @@ public class PackDisplayMod extends AbstractIconHudMod {
          .changeValue(10.0F)
          .setRange(1.0F, 60.0F)
          .setUnit("s")
-         .setCondition(() -> this.packOrder.getValue().equals("Rotate") && PackNameUtils.getActivePackNames().split(",").length != 1)
+         .setCondition(() -> this.packOrder.getValue().equals("Rotate") && PackNameUtils.getActiveResourcePacks().length > 1)
          .withParents(this.generalOptions);
    }
 
@@ -117,12 +136,12 @@ public class PackDisplayMod extends AbstractIconHudMod {
          return 0;
       }
 
+      int lastPackIndex = Math.max(0, PackNameUtils.getActiveResourcePacks().length - 1);
       if (this.packOrder.getValue().equals("Rotate")) {
+         this.rotationIndex = Math.min(this.rotationIndex, lastPackIndex);
          return this.rotationIndex;
       }
-
-      String[] split = PackNameUtils.getActivePackNames().split(",");
-      return split.length - 1;
+      return lastPackIndex;
    }
 
    @Override
@@ -143,7 +162,11 @@ public class PackDisplayMod extends AbstractIconHudMod {
 
    public void rotatePack() {
       if (this.packOrder.getValue().equals("Rotate") && this.ticksSinceRotation > this.rotationInterval.getFloatValue() * 20.0F) {
-         int n = PackNameUtils.getActivePackNames().split(",").length - 1;
+         int n = PackNameUtils.getActiveResourcePacks().length - 1;
+         this.ticksSinceRotation = 0;
+         if (n <= 0) {
+            return;
+         }
          switch (this.rotationOrder.getStringValue()) {
             case "Top-Bottom":
                this.rotationIndex--;
@@ -161,22 +184,21 @@ public class PackDisplayMod extends AbstractIconHudMod {
                this.rotationIndex = (int)(Math.random() * (n + 1));
          }
 
-         this.ticksSinceRotation = 0;
          this.updateIcon(PackNameUtils.getResourcePack(this.getPackIndex()));
          this.updateDisplayName();
       }
    }
 
    public void updateDisplayName() {
-      String[] split = PackNameUtils.getActivePackNames().split(",");
-      this.displayName = split[this.getPackIndex()];
+      IResourcePack pack = PackNameUtils.getResourcePack(this.getPackIndex());
+      this.displayName = pack == null ? "Default" : pack.getPackName();
       if (this.removeFileExtensionString.getBooleanValue()) {
          this.displayName = this.displayName.replace(".zip", "");
       }
 
       if (this.removePrefixes.getBooleanValue()) {
-         this.displayName = this.displayName.substring(this.displayName.indexOf("!") + 1).substring(this.displayName.indexOf("#") + 1).trim();
-         if (this.displayName.substring(0, 1).contains("§") && this.displayName.substring(2, 3).contains(" ")) {
+         this.displayName = this.displayName.replaceFirst("^[!#]+", "").trim();
+         if (this.displayName.length() >= 3 && this.displayName.charAt(0) == '§' && this.displayName.charAt(2) == ' ') {
             this.displayName = this.displayName.replaceFirst(" ", "");
          }
       }

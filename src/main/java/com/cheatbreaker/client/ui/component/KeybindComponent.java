@@ -14,10 +14,29 @@ public class KeybindComponent extends SettingComponent {
    public int lastKey = 0;
    public Button button;
 
+   public interface SingleKeySetting {
+      boolean canBindKey(int key);
+   }
+
+   private void bindSingleKey(SingleKeySetting singleKey, int key) {
+      boolean available = singleKey.canBindKey(key) && !CheatBreaker.getInstance().getModManager().checkSetting(this.setting, key);
+      if (available) {
+         this.setting.changeValue(key);
+      }
+      this.stopListening();
+      if (!available) {
+         this.button.hoverLabel = "Key unavailable. Right-click to reset.";
+      }
+   }
+
    @Override
    public void keyTyped(char c, int n) {
       if (n == 1 && this.listening) {
-         ModsScreen.modsScreen.settingsPanel.keybindComponent.clearKeybind();
+         if (this.setting instanceof SingleKeySetting) {
+            this.stopListening();
+         } else {
+            this.clearKeybind();
+         }
       } else {
          super.keyTyped(c, n);
          if (this.listening) {
@@ -27,6 +46,11 @@ public class KeybindComponent extends SettingComponent {
             }
 
             Minecraft.getMinecraft().getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("gui.button.press"), 1.0F));
+            if (this.setting instanceof SingleKeySetting) {
+               this.bindSingleKey((SingleKeySetting)this.setting, n);
+               return;
+            }
+
             boolean flag = Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54);
             boolean flag2 = Keyboard.isKeyDown(29) || Keyboard.isKeyDown(157);
             boolean flag3 = Keyboard.isKeyDown(56) || Keyboard.isKeyDown(184);
@@ -97,20 +121,20 @@ public class KeybindComponent extends SettingComponent {
          .drawString(this.setting.getName().toUpperCase(), this.x + 10, this.y + 4, this.theme.getTextColor2Value());
       if (this.listening && this.lastKey != 0 && !Keyboard.isKeyDown(this.lastKey)) {
          int lastKey = this.lastKey;
-         this.lastKey = 0;
-         this.setting.changeValue(lastKey);
-         this.setting.setMouseBind(false);
-         this.setting.setRequireShift(false);
-         this.setting.setRequireCtrl(false);
-         this.setting.setRequireAlt(false);
-         this.setting.applyToKeyBinding();
-         this.button.label = this.setting.getKeybindText();
-         this.button.hoverLabel = "Right-Click to Reset";
-         this.listening = false;
-         ModsScreen.modsScreen.settingsPanel.keybindComponent = null;
+         if (this.setting instanceof SingleKeySetting) {
+            this.bindSingleKey((SingleKeySetting)this.setting, lastKey);
+         } else {
+            this.setting.changeValue(lastKey);
+            this.setting.setMouseBind(false);
+            this.setting.setRequireShift(false);
+            this.setting.setRequireCtrl(false);
+            this.setting.setRequireAlt(false);
+            this.setting.applyToKeyBinding();
+            this.stopListening();
+         }
       }
 
-      if (this.listening && Mouse.getEventButton() != 0 && Mouse.getEventButtonState()) {
+      if (this.listening && !(this.setting instanceof SingleKeySetting) && Mouse.getEventButton() != 0 && Mouse.getEventButtonState()) {
          boolean flag = Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54);
          boolean flag2 = Keyboard.isKeyDown(29) || Keyboard.isKeyDown(157);
          boolean flag3 = Keyboard.isKeyDown(56) || Keyboard.isKeyDown(184);

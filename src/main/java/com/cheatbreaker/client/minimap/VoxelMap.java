@@ -44,6 +44,10 @@ public class VoxelMap extends AbstractVoxelMap {
       this.map.onTickInGame(mc);
    }
 
+   public void suspend() {
+      ((MinimapMap)this.map).suspend();
+   }
+
    @Override
    public IWaypointManager getWaypointManager() {
       return this.waypointManager;

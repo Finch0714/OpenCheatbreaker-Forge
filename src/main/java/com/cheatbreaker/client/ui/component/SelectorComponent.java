@@ -6,7 +6,6 @@ import com.cheatbreaker.client.render.RenderUtils;
 import com.cheatbreaker.client.ui.screen.ModsScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.ResourceLocation;
 
@@ -111,8 +110,8 @@ public class SelectorComponent extends SettingControl {
                this.floatValue = Math.min(this.floatValue + animationStep, 50.0F);
             }
 
-            Gui.drawRect(this.x + this.width - 130, this.y + 2, this.x + this.width - 72, this.y + 12, this.theme.getMenuBackgroundColorValue());
-            Gui.drawRect(this.x + this.width - 22, this.y + 2, this.x + this.width + 4, this.y + 12, this.theme.getMenuBackgroundColorValue());
+            RenderUtils.drawRect(this.x + this.width - 130, this.y + 2, this.x + this.width - 72, this.y + 12, this.theme.getMenuBackgroundColorValue());
+            RenderUtils.drawRect(this.x + this.width - 22, this.y + 2, this.x + this.width + 4, this.y + 12, this.theme.getMenuBackgroundColorValue());
          }
       } else if (this.intValue == 0) {
          float stringWidth = CheatBreaker.getInstance().getFontManager().ubuntuM16.getStringWidth((String)this.setting.getValue());
@@ -161,8 +160,8 @@ public class SelectorComponent extends SettingControl {
             this.floatValue = Math.min(this.floatValue + animationStep, 50.0F);
          }
 
-         Gui.drawRect(this.x + this.width - 130, this.y + 2, this.x + this.width - 72, this.y + 12, this.theme.getMenuBackgroundColorValue());
-         Gui.drawRect(this.x + this.width - 22, this.y + 2, this.x + this.width + 4, this.y + 12, this.theme.getMenuBackgroundColorValue());
+         RenderUtils.drawRect(this.x + this.width - 130, this.y + 2, this.x + this.width - 72, this.y + 12, this.theme.getMenuBackgroundColorValue());
+         RenderUtils.drawRect(this.x + this.width - 22, this.y + 2, this.x + this.width + 4, this.y + 12, this.theme.getMenuBackgroundColorValue());
       }
 
       float red = RenderUtils.toColor(this.theme.getPrimaryTextColorValue()).getRed();

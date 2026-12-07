@@ -12,7 +12,6 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.util.ResourceLocation;
 
 public class ThemeManagerPanel extends Panel {
@@ -118,12 +117,12 @@ public class ThemeManagerPanel extends Panel {
    public void render(int n, int n2, float f) {
       RenderUtils.drawRoundedRectFilledPrecise(this.x, this.y, this.x + this.width, this.y + this.height + 2, 8.0, this.theme2.getMenuBackgroundColorValue());
       this.process2(n, n2);
-      Gui.drawRect(this.x + 32, this.y + 4, this.x + 33, this.y + Math.max(this.height, this.intValue2) - 4, this.theme2.getPrimaryTextColorValue2());
+      RenderUtils.drawRect(this.x + 32, this.y + 4, this.x + 33, this.y + Math.max(this.height, this.intValue2) - 4, this.theme2.getPrimaryTextColorValue2());
       CheatBreaker.getInstance()
          .getFontManager()
          .ubuntuM16
          .drawString("Theme Manager".toUpperCase(), this.x + 38, this.y + 6, this.theme2.getPrimaryTextColorValue());
-      Gui.drawRect(this.x + 38, this.y + 17, this.x + this.width - 6, this.y + 18, this.theme2.getPrimaryTextColorValue2());
+      RenderUtils.drawRect(this.x + 38, this.y + 17, this.x + this.width - 6, this.y + 18, this.theme2.getPrimaryTextColorValue2());
       this.arrow64Png.setBounds(this.x + 2, this.y + 2, 28, 28);
       this.arrow64Png.scrollOffsetY = this.intValue;
       this.arrow64Png.render(n, n2, f);

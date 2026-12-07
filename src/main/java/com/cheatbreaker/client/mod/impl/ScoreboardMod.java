@@ -1,6 +1,5 @@
 package com.cheatbreaker.client.mod.impl;
 
-import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.event.ScaledResolutionEvent3;
 import com.cheatbreaker.client.event.ScaledResolutionEvent7;
 import com.cheatbreaker.client.mod.AbstractHudMod;
@@ -9,11 +8,13 @@ import com.cheatbreaker.client.mod.ModForceState;
 import com.cheatbreaker.client.mod.setting.Setting;
 import com.cheatbreaker.client.mod.setting.SettingGroup;
 import com.cheatbreaker.client.mod.setting.SettingsLevel;
+import com.cheatbreaker.client.render.RenderUtils;
 import com.cheatbreaker.client.ui.AnchorPoint;
-import java.util.Collection;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.regex.Pattern;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.scoreboard.IScoreObjectiveCriteria;
 import net.minecraft.scoreboard.Score;
@@ -46,12 +47,12 @@ public class ScoreboardMod extends AbstractHudMod {
 
    @Override
    public void renderPreview(int n, int n2, int n3, int n4) {
-      Gui.drawRect(n + 20, n2 + n4 / 2 - 44, n + n3 - 20, n2 + n4 / 2 - 6, 1862270976);
-      Minecraft.getMinecraft().fontRendererObj.computeInt2("Score", n + n3 / 2, n2 + n4 / 2 - 40, -1);
+      RenderUtils.drawRect(n + 20, n2 + n4 / 2 - 44, n + n3 - 20, n2 + n4 / 2 - 6, 1862270976);
+      Minecraft.getMinecraft().fontRendererObj.drawStringWithShadow("Score", n + (n3 - Minecraft.getMinecraft().fontRendererObj.getStringWidth("Score")) / 2, n2 + n4 / 2 - 40, -1);
       Minecraft.getMinecraft().fontRendererObj.drawStringWithShadow("Steve", n + 24, n2 + n4 / 2 - 28, -1);
       Minecraft.getMinecraft().fontRendererObj.drawStringWithShadow("Alex", n + 24, n2 + n4 / 2 - 18, -1);
-      Minecraft.getMinecraft().fontRendererObj.computeInt2(EnumChatFormatting.RED + "0", n + n3 - 26, n2 + n4 / 2 - 18, -1);
-      Minecraft.getMinecraft().fontRendererObj.computeInt2(EnumChatFormatting.RED + "1", n + n3 - 26, n2 + n4 / 2 - 28, -1);
+      Minecraft.getMinecraft().fontRendererObj.drawStringWithShadow(EnumChatFormatting.RED + "0", n + n3 - 26, n2 + n4 / 2 - 18, -1);
+      Minecraft.getMinecraft().fontRendererObj.drawStringWithShadow(EnumChatFormatting.RED + "1", n + n3 - 26, n2 + n4 / 2 - 28, -1);
    }
 
    public String formatText(String str) {
@@ -127,25 +128,15 @@ public class ScoreboardMod extends AbstractHudMod {
    }
 
    public void onScaledResolutionEvent7(ScaledResolutionEvent7 scaledResolutionEvent7) {
-      if (this.isRenderHud()) {
-         ScoreObjective objectiveInDisplaySlot = this.mc.theWorld.getScoreboard().getObjectiveInDisplaySlot(1);
-         if (objectiveInDisplaySlot != null) {
-            Scoreboard scoreboard = objectiveInDisplaySlot.getScoreboard();
-            Collection sortedScores = scoreboard.getSortedScores(objectiveInDisplaySlot);
-            if (sortedScores.size() <= 15 && (sortedScores.size() > 0 || this.persistentScoreboardTitle.getBooleanValue() && this.showScoreboardTitle.getBooleanValue())) {
-               return;
-            }
-         }
-
-         GlStateManager.pushMatrix();
-         this.applyHudTransformForSize(scaledResolutionEvent7.getScaledResolution());
+      ScoreObjective activeObjective = this.getSidebarObjective();
+      if (this.isRenderHud() && this.getVisibleScores(activeObjective).isEmpty()
+         && (activeObjective == null || !this.showPersistentTitle())) {
          Scoreboard scoreboard = new Scoreboard();
-         ScoreObjective scoreObjective = new ScoreObjective(scoreboard, CheatBreaker.clientName, IScoreObjectiveCriteria.DUMMY);
-         scoreObjective.setDisplayName(EnumChatFormatting.RED + "" + EnumChatFormatting.BOLD + "Cheat" + EnumChatFormatting.WHITE + EnumChatFormatting.BOLD + "Breaker");
-         scoreboard.getValueFromObjective("Steve", scoreObjective);
-         scoreboard.getValueFromObjective("Alex", scoreObjective);
-         this.render(scoreObjective);
-         GlStateManager.popMatrix();
+         ScoreObjective objective = scoreboard.addScoreObjective("ocb_preview", IScoreObjectiveCriteria.DUMMY);
+         objective.setDisplayName(EnumChatFormatting.RED + "" + EnumChatFormatting.BOLD + "Cheat" + EnumChatFormatting.WHITE + EnumChatFormatting.BOLD + "Breaker");
+         scoreboard.getValueFromObjective("Steve", objective).setScorePoints(1);
+         scoreboard.getValueFromObjective("Alex", objective).setScorePoints(0);
+         this.renderAt(scaledResolutionEvent7.getScaledResolution(), objective);
       }
    }
 
@@ -154,42 +145,89 @@ public class ScoreboardMod extends AbstractHudMod {
    }
 
    public void onScaledResolutionEvent3(ScaledResolutionEvent3 scaledResolutionEvent3) {
-      if (this.shouldRender()) {
-         GlStateManager.pushMatrix();
-         this.applyHudTransformForSize(scaledResolutionEvent3.getScaledResolution());
-         ScoreObjective objectiveInDisplaySlot = this.mc.theWorld.getScoreboard().getObjectiveInDisplaySlot(1);
-         if (objectiveInDisplaySlot != null) {
-            Scoreboard scoreboard = objectiveInDisplaySlot.getScoreboard();
-            Collection sortedScores = scoreboard.getSortedScores(objectiveInDisplaySlot);
-            if (sortedScores.size() <= 15 && (sortedScores.size() > 0 || this.persistentScoreboardTitle.getBooleanValue() && this.showScoreboardTitle.getBooleanValue())) {
-               this.render(objectiveInDisplaySlot);
+      ScoreObjective objective = this.getSidebarObjective();
+      if (objective != null && this.shouldRender()) {
+         this.renderAt(scaledResolutionEvent3.getScaledResolution(), objective);
+      }
+   }
+
+   private ScoreObjective getSidebarObjective() {
+      if (this.mc.theWorld == null || this.mc.thePlayer == null) {
+         return null;
+      }
+      Scoreboard scoreboard = this.mc.theWorld.getScoreboard();
+      ScorePlayerTeam team = scoreboard.getPlayersTeam(this.mc.thePlayer.getName());
+      int teamColor = team == null ? -1 : team.getChatFormat().getColorIndex();
+      ScoreObjective teamObjective = teamColor < 0 ? null : scoreboard.getObjectiveInDisplaySlot(3 + teamColor);
+      return teamObjective == null ? scoreboard.getObjectiveInDisplaySlot(1) : teamObjective;
+   }
+
+   private List<Score> getVisibleScores(ScoreObjective objective) {
+      List<Score> scores = new ArrayList<>();
+      if (objective != null) {
+         for (Score score : objective.getScoreboard().getSortedScores(objective)) {
+            String name = score.getPlayerName();
+            if (name != null && !name.startsWith("#")) {
+               scores.add(score);
             }
          }
+      }
+      return scores.subList(Math.max(0, scores.size() - 15), scores.size());
+   }
 
+   private boolean showPersistentTitle() {
+      return this.persistentScoreboardTitle.getBooleanValue() && this.showScoreboardTitle.getBooleanValue();
+   }
+
+   private void renderAt(ScaledResolution resolution, ScoreObjective objective) {
+      List<Score> scores = this.getVisibleScores(objective);
+      if (scores.isEmpty() && !this.showPersistentTitle()) {
+         return;
+      }
+      this.measure(objective, scores);
+      GlStateManager.pushMatrix();
+      try {
+         this.applyHudTransformForSize(resolution);
+         this.render(objective, scores);
+      } finally {
          GlStateManager.popMatrix();
       }
    }
 
-   public void render(ScoreObjective scoreObjective) {
+   private void measure(ScoreObjective objective, List<Score> scores) {
+      boolean showNumbers = !this.check10();
+      int width = this.showScoreboardTitle.getBooleanValue()
+         ? this.mc.fontRendererObj.getStringWidth(this.formatText(objective.getDisplayName())) : 0;
+      for (Score score : scores) {
+         String name = ScorePlayerTeam.formatPlayerName(objective.getScoreboard().getPlayersTeam(score.getPlayerName()), score.getPlayerName());
+         int rowWidth = this.mc.fontRendererObj.getStringWidth(this.formatText(name));
+         if (showNumbers) {
+            rowWidth += 4 + this.mc.fontRendererObj.getStringWidth(Integer.toString(score.getScorePoints()));
+         }
+         width = Math.max(width, rowWidth);
+      }
+      this.setHudSize(width + 2 + this.backgroundWidthPadding.getFloatValue(),
+         scores.size() * this.mc.fontRendererObj.FONT_HEIGHT + (this.showScoreboardTitle.getBooleanValue() ? 10 : 1));
+   }
+
+   public void render(ScoreObjective objective) {
+      List<Score> scores = this.getVisibleScores(objective);
+      this.measure(objective, scores);
+      this.render(objective, scores);
+   }
+
+   private void render(ScoreObjective scoreObjective, List<Score> sortedScores) {
       GlStateManager.enableBlend();
       Scoreboard scoreboard = scoreObjective.getScoreboard();
-      Collection sortedScores = scoreboard.getSortedScores(scoreObjective);
       boolean flag = !this.check10();
-      String displayName = scoreObjective.getDisplayName();
-      int stringWidth = this.mc.fontRendererObj.getStringWidth(displayName);
-
-      for (Score score : (Iterable<Score>)sortedScores) {
-         ScorePlayerTeam playersTeam = scoreboard.getPlayersTeam(score.getPlayerName());
-         String str = ScorePlayerTeam.formatPlayerName(playersTeam, score.getPlayerName()) + (flag ? ": " + EnumChatFormatting.RED + score.getScorePoints() : "");
-         stringWidth = Math.max(stringWidth, this.mc.fontRendererObj.getStringWidth(str));
-      }
+      String displayName = this.formatText(scoreObjective.getDisplayName());
 
       if (this.showBackground.getBooleanValue()) {
          if (this.showScoreboardTitle.getBooleanValue()) {
-            Gui.drawRect(0.0F, 0.0F, this.hudWidth, this.mc.fontRendererObj.FONT_HEIGHT, this.topBackgroundColor.getColorValue());
+            RenderUtils.drawRect(0.0F, 0.0F, this.hudWidth, this.mc.fontRendererObj.FONT_HEIGHT, this.topBackgroundColor.getColorValue());
          }
 
-         Gui.drawRect(
+         RenderUtils.drawRect(
             0.0F,
             this.showScoreboardTitle.getBooleanValue() ? this.mc.fontRendererObj.FONT_HEIGHT : 0.0F,
             this.hudWidth,
@@ -198,7 +236,7 @@ public class ScoreboardMod extends AbstractHudMod {
          );
          if (this.showBorder.getBooleanValue()) {
             float floatValue = this.borderThickness.getFloatValue();
-            Gui.drawInnerBorder(-floatValue, -floatValue, floatValue + this.hudWidth, floatValue + this.hudHeight, floatValue, this.borderColor.getColorValue());
+            RenderUtils.drawInnerBorder(-floatValue, -floatValue, floatValue + this.hudWidth, floatValue + this.hudHeight, floatValue, this.borderColor.getColorValue());
          }
       }
 
@@ -206,7 +244,7 @@ public class ScoreboardMod extends AbstractHudMod {
          this.mc
             .fontRendererObj
             .drawString(
-               this.formatText(displayName),
+               displayName,
                this.hudWidth / 2.0F - this.mc.fontRendererObj.getStringWidth(displayName) / 2.0F,
                1.0F,
                !this.stripColorFormatting.getValue().equals("OFF") ? this.textColor.getColorValue() : -1,
@@ -217,7 +255,7 @@ public class ScoreboardMod extends AbstractHudMod {
       GlStateManager.translate(0.0F, this.hudHeight, 0.0F);
       int n = 0;
 
-      for (Score score : (Iterable<Score>)sortedScores) {
+      for (Score score : sortedScores) {
          ScorePlayerTeam playersTeam = scoreboard.getPlayersTeam(score.getPlayerName());
          String formatPlayerName = ScorePlayerTeam.formatPlayerName(playersTeam, score.getPlayerName());
          float f = -(++n) * this.mc.fontRendererObj.FONT_HEIGHT;
@@ -245,7 +283,5 @@ public class ScoreboardMod extends AbstractHudMod {
       }
 
       GlStateManager.disableBlend();
-      this.hudWidth = stringWidth + 2 + this.backgroundWidthPadding.getFloatValue();
-      this.hudHeight = sortedScores.size() * this.mc.fontRendererObj.FONT_HEIGHT + (this.showScoreboardTitle.getBooleanValue() ? 10 : 1);
    }
 }

@@ -35,7 +35,9 @@ public class WaypointsScreen extends AbstractMinimapScreen implements GuiYesNoCa
 
    public boolean canTeleport() {
       boolean isIntegratedServerRunning = this.minimapSettings.mc.isIntegratedServerRunning();
-      return isIntegratedServerRunning ? MinecraftServer.getServer().worldServers[0].getWorldInfo().areCommandsAllowed() : true;
+      return isIntegratedServerRunning
+         ? MinecraftServer.getServer().worldServers[0].getWorldInfo().areCommandsAllowed()
+         : MinimapPlatform.permitsRemoteWaypointTeleport();
    }
 
    public WaypointsScreen(GuiScreen guiScreen, IVoxelMap voxelMap) {
@@ -61,7 +63,7 @@ public class WaypointsScreen extends AbstractMinimapScreen implements GuiYesNoCa
 
    @Override
    public void actionPerformed(GuiButton guiButton) {
-      if (guiButton.enabled) {
+      if (guiButton.enabled && MinimapMap.isAllowed(this.getMc())) {
          if (guiButton.id > 0) {
             this.minimapSettings.setWaypointSortBy(guiButton.id);
             this.changedSort = true;
@@ -80,12 +82,12 @@ public class WaypointsScreen extends AbstractMinimapScreen implements GuiYesNoCa
                String str = "'" + name + "' " + Translations.translate("selectServer.deleteWarning");
                String translate2 = Translations.translate("selectServer.deleteButton");
                String translate3 = Translations.translate("gui.cancel");
-               GuiYesNo guiYesNo = new GuiYesNo(this, translate, str, translate2, translate3, this.waypointManager.getWaypoints().indexOf(this.selectedWaypoint));
+               GuiYesNo guiYesNo = new WaypointConfirmation(this, translate, str, translate2, translate3, this.waypointManager.getWaypoints().indexOf(this.selectedWaypoint));
                this.getMc().displayGuiScreen(guiYesNo);
             }
          }
 
-         if (guiButton.id == -3) {
+         if (guiButton.id == -3 && this.selectedWaypoint != null && this.canTeleport()) {
             if (this.minimapSettings.mc.isIntegratedServerRunning()) {
                this.minimapSettings.mc.thePlayer.sendChatMessage("/ztp " + this.selectedWaypoint.name);
                this.getMc().displayGuiScreen(null);
@@ -310,6 +312,9 @@ public class WaypointsScreen extends AbstractMinimapScreen implements GuiYesNoCa
 
    @Override
    public void confirmClicked(boolean flag, int n) {
+      if (!MinimapMap.isAllowed(this.getMc())) {
+         return;
+      }
       if (this.deleteClicked) {
          this.deleteClicked = false;
          if (flag) {

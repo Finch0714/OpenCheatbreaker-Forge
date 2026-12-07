@@ -5,7 +5,6 @@ import com.cheatbreaker.client.render.RenderUtils;
 import com.cheatbreaker.client.ui.screen.ModsScreen;
 import java.awt.Color;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.client.renderer.GlStateManager;
 import org.lwjgl.input.Keyboard;
@@ -35,9 +34,9 @@ public class KeyStrokeKey {
    public void render(float f, float f2, int n, int n2, int n3, int n4, int n5, int n6, boolean flag) {
       Minecraft minecraft = Minecraft.getMinecraft();
       KeyStrokesMod keyStrokesMod = CheatBreaker.getInstance().getModManager().keyStrokesMod;
-      int n7 = this.keyCode < 0 ? this.keyCode + 100 : -1;
       boolean flag2 = (minecraft.currentScreen == null || minecraft.currentScreen instanceof GuiContainer || minecraft.currentScreen instanceof ModsScreen)
-         && (n7 != -1 ? Mouse.isButtonDown(n7) : Keyboard.isKeyDown(this.keyCode));
+         && (this.keyCode < 0 ? Mouse.isButtonDown(this.keyCode + 100)
+            : this.keyCode > Keyboard.KEY_NONE && this.keyCode < Keyboard.KEYBOARD_SIZE && Keyboard.isKeyDown(this.keyCode));
       if (flag2 && !this.wasPressed) {
          this.wasPressed = true;
          this.lastChangeTime = System.currentTimeMillis();
@@ -136,7 +135,7 @@ public class KeyStrokeKey {
       if (this.keyCode == minecraft.gameSettings.keyBindJump.getKeyCode() && (Boolean)keyStrokesMod.showSpacebarLine.getValue()) {
          float f3 = (boolean)keyStrokesMod.centerSpacebarLine.getValue() ? this.height / 2.0F - (Float)keyStrokesMod.spacebarLineHeight.getValue() / 2.0F : 3.0F;
          if (flag) {
-            Gui.drawRect(
+            RenderUtils.drawRect(
                f + this.width / 2.0F - this.width / (12.0F - (Float)keyStrokesMod.spacebarLineWidth.getValue()) + 1.0F,
                f2 + f3 + 1.0F,
                f + this.width / 2.0F + this.width / (12.0F - (Float)keyStrokesMod.spacebarLineWidth.getValue()) + 1.0F,
@@ -145,7 +144,7 @@ public class KeyStrokeKey {
             );
          }
 
-         Gui.drawRect(
+         RenderUtils.drawRect(
             f + this.width / 2.0F - this.width / (12.0F - (Float)keyStrokesMod.spacebarLineWidth.getValue()),
             f2 + f3,
             f + this.width / 2.0F + this.width / (12.0F - (Float)keyStrokesMod.spacebarLineWidth.getValue()),

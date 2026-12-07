@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.potion.Potion;
@@ -84,9 +83,9 @@ public class ListComponent extends SettingComponent {
                && n2 > (n6 - 2 + this.scrollOffsetY) * this.scale
                && n2 < (n6 + 18 + this.scrollOffsetY) * this.scale;
             if (this.setting.getListValue().contains(potion.id)) {
-               Gui.drawRect(n5 - 2, n6 - 2, n5 + 18, n6 + 18, 2130771712);
+               RenderUtils.drawRect(n5 - 2, n6 - 2, n5 + 18, n6 + 18, 2130771712);
             } else if (flag) {
-               Gui.drawRect(n5 - 2, n6 - 2, n5 + 18, n6 + 18, 1325400319);
+               RenderUtils.drawRect(n5 - 2, n6 - 2, n5 + 18, n6 + 18, 1325400319);
             }
 
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);

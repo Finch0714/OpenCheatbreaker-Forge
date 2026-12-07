@@ -3,6 +3,7 @@ package com.cheatbreaker.client.mod.impl;
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.mod.AbstractBackgroundHudMod;
 import com.cheatbreaker.client.mod.setting.Setting;
+import java.util.Locale;
 
 public class PlaytimeMod extends AbstractBackgroundHudMod {
    public Setting displayType;
@@ -60,7 +61,7 @@ public class PlaytimeMod extends AbstractBackgroundHudMod {
    @Override
    public String getDynamicText() {
       return this.formatText(
-         PlaytimeDisplayType.valueOf(this.displayType.getStringValue().replaceAll(" ", "_").toUpperCase()),
+         PlaytimeDisplayType.valueOf(this.displayType.getStringValue().replace(' ', '_').toUpperCase(Locale.ROOT)),
          System.currentTimeMillis() - CheatBreaker.getInstance().getStartTime()
       );
    }

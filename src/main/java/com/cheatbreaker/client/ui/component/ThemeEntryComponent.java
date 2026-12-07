@@ -11,7 +11,6 @@ import net.minecraft.client.Minecraft;
 import org.lwjgl.opengl.GL11;
 import com.cheatbreaker.client.render.RenderUtils;
 import com.cheatbreaker.client.ui.screen.ModsScreen;
-import net.minecraft.client.gui.Gui;
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.font.CustomFontRenderer;
 import java.util.Map;
@@ -42,7 +41,7 @@ public class ThemeEntryComponent extends SettingComponent
     @Override
     public void render(final int n, final int n2, final float n3) {
         final boolean b = n > (this.x + 12) * 1.0f / CheatBreaker.getInstance().getUiManager().getFloatValue() && n < (this.x + this.width - (this.theme2.isFlag2() ? 32 : 65)) * 1.0f / CheatBreaker.getInstance().getUiManager().getFloatValue() && this.isMouseOver(n, n2);
-        Gui.drawRect(this.x, this.y + this.height - 1, this.x + this.width - 32, this.y + this.height, this.theme.getPrimaryTextColorValue2());
+        RenderUtils.drawRect(this.x, this.y + this.height - 1, this.x + this.width - 32, this.y + this.height, this.theme.getPrimaryTextColorValue2());
         final int intValue = 75;
         if (b) {
             if (this.intValue < intValue) {
@@ -57,7 +56,7 @@ public class ThemeEntryComponent extends SettingComponent
             this.intValue = ((this.intValue - animationStep < 0.0f) ? 0 : ((int)(this.intValue - animationStep)));
         }
         if (this.intValue > 0) {
-            Gui.drawRect((float)(this.x + 12), (float)(int)(this.y + (this.height - this.height * (this.intValue / (float)intValue * 100.0f) / 100.0f)), this.x + this.width - (this.theme2.isFlag2() ? 32.0f : 65.5f), (float)(this.y + this.height), this.intValue2);
+            RenderUtils.drawRect((float)(this.x + 12), (float)(int)(this.y + (this.height - this.height * (this.intValue / (float)intValue * 100.0f) / 100.0f)), this.x + this.width - (this.theme2.isFlag2() ? 32.0f : 65.5f), (float)(this.y + this.height), this.intValue2);
         }
         final boolean b2 = n > this.x * this.scale && n < (this.x + 12) * this.scale && n2 >= (this.y + this.scrollOffsetY) * this.scale && n2 <= (this.y + this.height / 2 + this.scrollOffsetY) * this.scale;
         final boolean b3 = n > this.x * this.scale && n < (this.x + 12) * this.scale && n2 > (this.y + this.height / 2 + this.scrollOffsetY) * this.scale && n2 < (this.y + this.height + this.scrollOffsetY) * this.scale;
@@ -175,9 +174,7 @@ public class ThemeEntryComponent extends SettingComponent
         else if (CheatBreaker.getInstance().getConfigManager().theme != null && CheatBreaker.getInstance().getConfigManager().theme != this.theme2) {
             Minecraft.getMinecraft().getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("gui.button.press"), 1.0f));
             CheatBreaker.getInstance().configFileManager.saveTheme(CheatBreaker.getInstance().getConfigManager().theme.getThemeNameValue());
-            CheatBreaker.getInstance().getModManager().autoTextMod.getSettings().removeIf(setting -> setting.getName().startsWith("Hot key"));
-            CheatBreaker.getInstance().getModManager().autoTextMod.hotkeySettings.clear();
-            CheatBreaker.getInstance().getModManager().autoTextMod.nextHotkeyIndex = 1;
+            CheatBreaker.getInstance().resetAutoTextHotkeys(false);
             CheatBreaker.getInstance().getConfigManager().theme = this.theme2;
             CheatBreaker.getInstance().configFileManager.loadTheme(CheatBreaker.getInstance().getConfigManager().theme.getThemeNameValue());
             CheatBreaker.getInstance().getUiManager().run3();

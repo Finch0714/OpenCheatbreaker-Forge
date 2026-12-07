@@ -1,6 +1,5 @@
 package com.cheatbreaker.client.minimap;
 
-import com.cheatbreaker.client.emote.RenderReflectionHelper;
 import com.cheatbreaker.client.util.ReflectionUtils;
 import java.awt.AlphaComposite;
 import java.awt.Color;
@@ -364,8 +363,7 @@ public class ColorManager implements IColorManager {
          this.blockColors[this.getBlockKey(BlockIdRepository.webId, i)] = this.getBlockColorWithAlpha(BlockIdRepository.webId, i, false);
       }
 
-      RenderReflectionHelper.handleBlock(Block.getBlockFromName("minecraft:flowing_lava"), 1);
-      RenderReflectionHelper.handleBlock(Block.getBlockFromName("minecraft:lava"), 1);
+      MinimapPlatform.resetLavaRenderType();
    }
 
    @Override
@@ -683,14 +681,13 @@ public class ColorManager implements IColorManager {
       for (IResourcePack resourcePack : this.getResourcePacksForDomain(str)) {
          if (!(resourcePack instanceof DefaultResourcePack)) {
             if (resourcePack instanceof FileResourcePack) {
-               ZipFile resourcePackZipFile2 = ((FileResourcePack)resourcePack).getResourcePackZipFile2();
-               if (resourcePackZipFile2 == null) {
-                  return list;
+               try (ZipFile zip = new ZipFile(MinimapPlatform.getPackFile((FileResourcePack)resourcePack))) {
+                  this.findZipResources(zip, str, "assets/" + str, str2, str3, flag, flag2, list);
+               } catch (IOException ignored) {
+                  // An unreadable pack does not prevent scanning the remaining packs.
                }
-
-               this.findZipResources(resourcePackZipFile2, str, "assets/" + str, str2, str3, flag, flag2, list);
             } else if (resourcePack instanceof AbstractResourcePack) {
-               File resourcePackFile = ((AbstractResourcePack)resourcePack).resourcePackFile;
+               File resourcePackFile = MinimapPlatform.getPackFile((AbstractResourcePack)resourcePack);
                if (resourcePackFile != null && resourcePackFile.isDirectory()) {
                   resourcePackFile = new File(resourcePackFile, "assets/" + str);
                   if (resourcePackFile.isDirectory()) {
@@ -863,12 +860,11 @@ public class ColorManager implements IColorManager {
       ArrayList list = new ArrayList();
       IResourceManager resourceManager = this.mc.getResourceManager();
       if (resourceManager instanceof SimpleReloadableResourceManager) {
-         Map domainResourceManagers = ((SimpleReloadableResourceManager)resourceManager).getDomainResourceManagers();
+         Map<String, FallbackResourceManager> domainResourceManagers = MinimapPlatform.getDomainManagers((SimpleReloadableResourceManager)resourceManager);
 
-         for (Entry entry : (Iterable<Entry>)domainResourceManagers.entrySet()) {
+         for (Entry<String, FallbackResourceManager> entry : domainResourceManagers.entrySet()) {
             if (str == null || str.equals(entry.getKey())) {
-               FallbackResourceManager value = (FallbackResourceManager)entry.getValue();
-               list.addAll(value.getResourcePacks());
+               list.addAll(MinimapPlatform.getResourcePacks(entry.getValue()));
             }
          }
       }

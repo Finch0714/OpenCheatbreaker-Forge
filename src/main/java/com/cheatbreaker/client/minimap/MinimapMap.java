@@ -209,7 +209,7 @@ public class MinimapMap implements IMap, Runnable {
                   .getChunkFromBlockCoords(new BlockPos(this.lastX, 0, this.lastZ))
                   .getLightFor(EnumSkyBlock.SKY, new BlockPos(this.lastX, Math.max(Math.min(MinecraftHelper.getPlayerY(), 255), 0), this.lastZ))
                <= 0;
-      } else {
+      } else if (MinimapPlatform.permitsNetherInterior(this.mc)) {
          flag6 = true;
          flag8 = this.world.getTopSolidOrLiquidBlock(new BlockPos(this.lastX, 0, this.lastZ)).getY() < MinecraftHelper.getPlayerY();
       }
@@ -277,7 +277,7 @@ public class MinimapMap implements IMap, Runnable {
    }
 
    public DynamicTexture getLightmapTexture() {
-      return this.mc.entityRenderer.getLightmapTexture();
+      return MinimapPlatform.getLightmap(this.mc);
    }
 
    public int getLight(int n, int n2, World world, int n3, int n4, int n5, boolean flag) {
@@ -627,6 +627,9 @@ public class MinimapMap implements IMap, Runnable {
 
    @Override
    public void onTickInGame(Minecraft mc) {
+      if (mc.theWorld == null || mc.thePlayer == null || !isAllowed(mc)) {
+         return;
+      }
       this.northRotate = this.minimapSettings.oldNorth ? 90 : 0;
       if (this.mc == null) {
          this.mc = mc;
@@ -644,14 +647,8 @@ public class MinimapMap implements IMap, Runnable {
          this.dynamicTexture = this.getLightmapTexture();
       }
 
-      if (!this.waypointRendererRegistered) {
-         RenderManager renderManager = RenderManager.renderManager;
-         if (renderManager != null) {
-            WaypointRenderer waypointRenderer = new WaypointRenderer(this.minimapSettings);
-            renderManager.getEntityRenderMap().put(EntityWaypointContainer.class, waypointRenderer);
-            this.waypointRendererRegistered = true;
-         }
-      }
+      this.registerWaypointRenderer();
+      this.checkWorldChange();
 
       if (this.mc.currentScreen == null && this.minimapSettings.keyMinimapVoxelmapmenu.isPressed()) {
          this.welcomeState = 0;
@@ -738,7 +735,6 @@ public class MinimapMap implements IMap, Runnable {
          }
       }
 
-      this.checkWorldChange();
       if (this.mc.currentScreen instanceof GuiGameOver && !(this.guiScreen instanceof GuiGameOver)) {
          this.waypointManager.handleDeath();
       }
@@ -761,7 +757,7 @@ public class MinimapMap implements IMap, Runnable {
       } else if (!this.threading) {
          if (!this.minimapSettings.hide) {
             this.calculateMap(this.fullRender);
-            if (!this.fullRender || ZansMinimapMod.modForceState != ModForceState.NEUTRAL && ZansMinimapMod.modForceState != ModForceState.ALLOWED) {
+            if (!this.fullRender) {
                boolean flag = !this.minimapSettings.worldDownloadCompatibility;
                this.chunkCache[this.zoom].moveTo(this.lastX, this.lastZ);
                this.chunkCache[this.zoom].update(flag);
@@ -800,7 +796,7 @@ public class MinimapMap implements IMap, Runnable {
          this.statusMessage = "";
       }
 
-      if (this.showMinimap && (ZansMinimapMod.modForceState == ModForceState.NEUTRAL || ZansMinimapMod.modForceState == ModForceState.ALLOWED)) {
+      if (this.showMinimap) {
          this.drawMinimap(mc);
       }
 
@@ -983,7 +979,7 @@ public class MinimapMap implements IMap, Runnable {
    @Override
    public void setPermissions(boolean flag, boolean flag2) {
       this.minimapSettings.radarAllowed = flag;
-      this.minimapSettings.caveModeAllowed = flag2;
+      this.minimapSettings.caveModeAllowed = MinimapPlatform.permitsCaves(this.mc, flag2) && flag2;
    }
 
    public void setChunksModified(boolean flag) {
@@ -1554,12 +1550,36 @@ public class MinimapMap implements IMap, Runnable {
          GlUtils.setupFramebuffer();
       }
 
-      RenderManager renderManager = RenderManager.renderManager;
-      if (renderManager != null) {
-         WaypointRenderer waypointRenderer = new WaypointRenderer(this.minimapSettings);
-         renderManager.getEntityRenderMap().put(EntityWaypointContainer.class, waypointRenderer);
-         this.waypointRendererRegistered = true;
+      this.registerWaypointRenderer();
+   }
+
+   private void registerWaypointRenderer() {
+      if (!this.waypointRendererRegistered) {
+         RenderManager manager = MinimapPlatform.getRenderManager(this.mc);
+         if (manager != null) {
+            MinimapPlatform.registerWaypointRenderer(manager, new WaypointRenderer(manager, this.minimapSettings));
+            this.waypointRendererRegistered = true;
+         }
       }
+   }
+
+   public static boolean isAllowed(Minecraft mc) {
+      return (ZansMinimapMod.modForceState == ModForceState.NEUTRAL || ZansMinimapMod.modForceState == ModForceState.ALLOWED)
+         && MinimapPlatform.permitsMap(mc);
+   }
+
+   void suspend() {
+      if (this.world != null && this.world == this.mc.theWorld) {
+         ((OldReiWaypointLoader)this.waypointManager).removeEntityContainer();
+      }
+      this.world = null;
+      this.worldName = "";
+      this.guiScreen = null;
+      this.fullscreenMap = false;
+      this.checkChatForPermissions = false;
+      this.chatLine = null;
+      this.statusMessage = "";
+      this.messageTimer = 0;
    }
 
    public void drawDirections(int n, int n2) {
@@ -1646,7 +1666,7 @@ public class MinimapMap implements IMap, Runnable {
    }
 
    public void closeCurrentScreen() {
-      this.mc.currentScreen = null;
+      this.mc.displayGuiScreen(null);
    }
 
    public Object getCurrentScreen() {
@@ -1782,7 +1802,7 @@ public class MinimapMap implements IMap, Runnable {
          if (chatGUI == null) {
             System.out.println("failed to get guiNewChat");
          } else {
-            List chatLines = chatGUI.chatLines;
+            List<ChatLine> chatLines = MinimapPlatform.getChatLines(chatGUI);
             boolean flag = false;
             boolean flag2 = false;
 
@@ -1921,7 +1941,7 @@ public class MinimapMap implements IMap, Runnable {
                   .getChunkFromBlockCoords(new BlockPos(this.lastX, 0, this.lastZ))
                   .getLightFor(EnumSkyBlock.SKY, new BlockPos(this.lastX, Math.max(Math.min(MinecraftHelper.getPlayerY(), 255), 0), this.lastZ))
                <= 0;
-      } else {
+      } else if (MinimapPlatform.permitsNetherInterior(this.mc)) {
          flag = true;
          flag3 = this.world.getTopSolidOrLiquidBlock(new BlockPos(this.lastX, 0, this.lastZ)).getY() < MinecraftHelper.getPlayerY();
       }
@@ -1953,7 +1973,7 @@ public class MinimapMap implements IMap, Runnable {
 
    public void checkWorldChange() {
       boolean flag = false;
-      MinecraftServer server = MinecraftServer.getServer();
+      MinecraftServer server = this.mc.getIntegratedServer();
       if (server != null && server != this.minecraftServer && server.getCommandManager() instanceof ServerCommandManager) {
          this.minecraftServer = server;
          ServerCommandManager commandManager = (ServerCommandManager)server.getCommandManager();
@@ -1981,7 +2001,7 @@ public class MinimapMap implements IMap, Runnable {
             this.worldName = str;
             this.waypointManager.onWorldChange();
             this.minimapSettings.radarAllowed = this.radar != null;
-            this.minimapSettings.caveModeAllowed = this.radar != null;
+            this.minimapSettings.caveModeAllowed = MinimapPlatform.permitsCaves(this.mc, this.radar != null);
             if (!this.mc.isIntegratedServerRunning()) {
                this.lastWorldChangeTime = System.currentTimeMillis();
                this.checkChatForPermissions = true;
@@ -2024,6 +2044,9 @@ public class MinimapMap implements IMap, Runnable {
 
    @Override
    public void chunkCalc(Chunk chunk) {
+      if (this.world == null || chunk.getWorld() != this.world || !isAllowed(this.mc)) {
+         return;
+      }
       this.voxelMap.getChangeNotifier().chunkChanged(chunk);
       this.recalculateRegion(chunk.xPosition * 16, chunk.zPosition * 16, chunk.xPosition * 16 + 15, chunk.zPosition * 16 + 15);
    }
@@ -2162,6 +2185,9 @@ public class MinimapMap implements IMap, Runnable {
 
    @Override
    public void drawMinimap(Minecraft mc) {
+      if (!MinimapPlatform.isEnabled() || !isAllowed(mc) || this.world == null || this.world != mc.theWorld) {
+         return;
+      }
       int n = 1;
 
       while (this.mc.displayWidth / (n + 1) >= 320 && this.mc.displayHeight / (n + 1) >= 240) {
@@ -2200,7 +2226,7 @@ public class MinimapMap implements IMap, Runnable {
       GlStateManager.enableBlend();
       GlStateManager.blendFunc(770, 0);
       GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-      if (!this.minimapSettings.hide && (ZansMinimapMod.modForceState == ModForceState.NEUTRAL || ZansMinimapMod.modForceState == ModForceState.ALLOWED)) {
+      if (!this.minimapSettings.hide) {
          GlStateManager.enableDepth();
          if (this.fullscreenMap) {
             this.drawFullscreenMap(this.scaledWidth, this.scaledHeight);

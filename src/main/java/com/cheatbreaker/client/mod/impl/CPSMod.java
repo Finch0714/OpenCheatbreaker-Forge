@@ -190,9 +190,13 @@ public class CPSMod extends AbstractCombatValueHudMod {
       if (packetEvent.getPacket() instanceof C02PacketUseEntity) {
          Entity entityFromWorld = ((C02PacketUseEntity)packetEvent.getPacket()).getEntityFromWorld(this.mc.theWorld);
          if (entityFromWorld != null && ((C02PacketUseEntity)packetEvent.getPacket()).getAction() == Action.ATTACK) {
-            this.longValue = System.currentTimeMillis();
+            this.recordAttack();
          }
       }
+   }
+
+   public void recordAttack() {
+      this.longValue = System.currentTimeMillis();
    }
 
    public void onIntEvent1(IntEvent1 intEvent1) {

@@ -1,5 +1,6 @@
 package com.cheatbreaker.client.ui;
 
+import com.cheatbreaker.client.CheatBreaker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.renderer.GlStateManager;
@@ -12,8 +13,6 @@ import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
-import net.optifine.Config;
-import net.optifine.CustomColors;
 import org.lwjgl.opengl.GL11;
 
 public class GuiUtils {
@@ -115,13 +114,11 @@ public class GuiUtils {
             int n5 = 255 - round2;
             int n6 = round2;
             int n7 = 0;
-            if (Config.isCustomColors()) {
-               int durabilityColor = CustomColors.getDurabilityColor(round2);
-               if (durabilityColor >= 0) {
-                  n5 = durabilityColor >> 16 & 0xFF;
-                  n6 = durabilityColor >> 8 & 0xFF;
-                  n7 = durabilityColor >> 0 & 0xFF;
-               }
+            int durabilityColor = CheatBreaker.getInstance().getDurabilityColor(round2);
+            if (durabilityColor >= 0) {
+               n5 = durabilityColor >> 16 & 0xFF;
+               n6 = durabilityColor >> 8 & 0xFF;
+               n7 = durabilityColor & 0xFF;
             }
 
             drawTexturedQuad(instance, n + 2, n2 + 13, round, 1, n5, n6, n7, 255);
